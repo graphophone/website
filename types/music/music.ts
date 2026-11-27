@@ -16,7 +16,18 @@ export interface FullMusicData {
     createdAt: number,
 }
 
-export interface ShortMusic {
+export interface MusicData {
     id: number;
     title: string;
+    thumbnailUrl?: string;
+    durationSeconds?: number;
+    playCount: number;
+    likeCount: number;
+    uploadStatus: string;
+    isLiked: boolean;
+}
+
+export interface MusicDataPage {
+    musicEntries: MusicData[];
+    totalPages: number;
 }

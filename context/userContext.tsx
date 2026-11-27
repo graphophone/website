@@ -12,6 +12,7 @@ export interface IUserContext {
     login: (data: LoginForm) => Promise<number>,
     signUp: (data: SignUpForm) => Promise<number>,
     logout: () => Promise<number>;
+    deleteAccount: () => Promise<number>;
     refreshTokens: () => Promise<number>;
     protectedFetch: (
         input: string | URL | Request,
@@ -29,6 +30,9 @@ export const UserContext = createContext<IUserContext>({
         throw new Error("Function not implemented.");
     },
     logout: function (): Promise<number> {
+        throw new Error("Function not implemented.");
+    },
+    deleteAccount: function (): Promise<number> {
         throw new Error("Function not implemented.");
     },
     refreshTokens: function (): Promise<number> {
@@ -91,6 +95,18 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
         });
         
         if (!isRequestError(res)) {
+            setUser(null);
+        }
+        return res.status;
+    }
+
+    const deleteAccount = async () => {
+        const res = await protectedFetch(meEndpoint, {
+            method: "DELETE",
+        });
+
+        if (!isRequestError(res)) {
+            await logout();
             setUser(null);
         }
         return res.status;
@@ -160,6 +176,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
             login,
             signUp,
             logout,
+            deleteAccount,
             refreshTokens,
             protectedFetch,
         }}>

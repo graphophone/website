@@ -1,9 +1,7 @@
 "use client"
 
-import { deleteAccountEndpoint } from "@/constants/api"
 import { ToastContext } from "@/context/toastContext"
 import { UserContext } from "@/context/userContext"
-import { isRequestError } from "@/lib/error"
 import { useRouter } from "next/navigation"
 import { useContext, useState } from "react"
 import { Trash } from "phosphor-react"
@@ -18,18 +16,20 @@ function DeleteAccountSection() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
 
   const handleDelete = async () => {
-    const response = await userContext.protectedFetch(deleteAccountEndpoint, {
-      method: "DELETE",
-    })
-    if (isRequestError(response)) {
+    const status = await userContext.deleteAccount()
+    if (status < 200 || status >= 300) {
       toastContext.show({
         title: "Failed to delete account",
+        description: "Try again later",
         type: "error",
       })
       return
     }
 
-    await userContext.logout()
+    toastContext.show({
+      title: "Account deleted",
+      type: "success",
+    })
     router.push("/")
   }
 

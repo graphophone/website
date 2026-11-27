@@ -8,7 +8,7 @@ import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
-import type { UserMusic } from "@/types/music/userMusic";
+import type { MusicData } from "@/types/music/music";
 import type { BasicProfile } from "@/types/user/profile";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,7 +20,7 @@ import UserChip from "./userChip";
 import MusicMenu from "../music/musicMenu";
 import MusicActionsRow from "../music/musicActionsRow";
 
-function UserMusicCard({ music, profile }: { music: UserMusic; profile: BasicProfile }) {
+function UserMusicCard({ music, profile }: { music: MusicData; profile: BasicProfile }) {
   const userContext = useContext(UserContext);
   const { currentMusic, isPlaying, playMusic, togglePlay } = useContext(PlayerContext);
   const toastContext = useContext(ToastContext);

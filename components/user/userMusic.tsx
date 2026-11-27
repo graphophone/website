@@ -3,7 +3,7 @@
 import { userMusicEndpoint } from "@/constants/api";
 import { UserContext, type IUserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { UserMusic, UserMusicPage } from "@/types/music/userMusic";
+import type { MusicData, MusicDataPage } from "@/types/music/music";
 import type { MyProfile } from "@/types/user/profile";
 import { useContext, useEffect, useRef, useState } from "react";
 import UserMusicCard from "./userMusicCard";
@@ -20,12 +20,12 @@ async function fetchUserMusicPage(
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as UserMusicPage;
+  return await response.json() as MusicDataPage;
 }
 
 function UserMusic({ profile }: { profile: MyProfile }) {
   const userContext = useContext(UserContext);
-  const [music, setMusic] = useState<UserMusic[]>([]);
+  const [music, setMusic] = useState<MusicData[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [isLoading, setIsLoading] = useState(true);

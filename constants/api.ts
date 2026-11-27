@@ -20,9 +20,7 @@ export const userFollowersEndpoint = (userId: number, pageNumber: number) =>
         `${userBase}/${userId}/followers?pageNumber=${pageNumber}`;
 export const userFollowingsEndpoint = (userId: number, pageNumber: number) =>
         `${userBase}/${userId}/followings?pageNumber=${pageNumber}`;
-// to implement
 export const changePasswordEndpoint = `${userBase}/change-password`;
-export const deleteAccountEndpoint = `${userBase}/delete-account`;
 
 const categoriesBase = '/api/categories';
 export const searchCategoriesEndpoint = `${categoriesBase}`;

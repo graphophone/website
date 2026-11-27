@@ -32,9 +32,9 @@ function ChangePasswordForm() {
   const handleSubmit = async (data: ChangePasswordFormData) => {
     setIsLoading(true)
     const response = await userContext.protectedFetch(changePasswordEndpoint, {
-      method: "PUT",
+      method: "PATCH",
       body: JSON.stringify({
-        currentPassword: data.currentPassword,
+        oldPassword: data.currentPassword,
         newPassword: data.newPassword,
       }),
       headers: {
@@ -45,6 +45,9 @@ function ChangePasswordForm() {
     if (isRequestError(response)) {
       toastContext.show({
         title: "Failed to change password",
+        description: response.status === 400 ?
+          "Incorrect current password or invalid new password" :
+          "Try again later",
         type: "error",
       })
     } else {

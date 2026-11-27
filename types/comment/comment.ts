@@ -1,4 +1,4 @@
-import { ShortMusic } from "../music/music";
+import { MusicData } from "../music/music";
 import { MyProfile } from "../user/profile";
 
 export interface CommentEntry {
@@ -19,7 +19,8 @@ export interface MusicCommentsPage {
 }
 
 export interface UserCommentEntry extends CommentEntry {
-    music: ShortMusic | null;
+    // API currently returns only id and title here
+    music: MusicData | null;
 }
 
 export interface UserCommentsPage {
