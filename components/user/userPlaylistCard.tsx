@@ -9,7 +9,7 @@ import UserChip from "./userChip";
 function UserPlaylistCard({ playlist }: { playlist: PlaylistData }) {
   return (
     <div className="w-full py-3 md:py-4">
-      <div className="flex w-full min-w-0 items-center gap-3 md:gap-4">
+      <div className="flex w-full min-w-0 items-start gap-3 md:gap-4">
         <Link
           href={`/playlist/${playlist.id}`}
           className="relative size-20 shrink-0 overflow-clip rounded-[6px] md:size-36"

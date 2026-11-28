@@ -1,17 +1,42 @@
 "use client"
 
-import Link from "next/link"
-import { MusicNote } from "phosphor-react"
+import { Button } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { useRouter } from 'next/navigation'
+import { MusicNote, Playlist, Plus } from 'phosphor-react'
 
 function AddAction() {
+    const router = useRouter();
+
     return (
-        <Link
-            href="/upload-music"
-            className="w-full h-full flex justify-center items-center"
-            aria-label="Upload music"
-        >
-            <MusicNote color="var(--foreground)" size={16} weight="fill" />
-        </Link>
+        <DropdownMenu>
+            <DropdownMenuTrigger render={
+                <Button variant="link" className="cursor-pointer" aria-label="Add">
+                    <Plus color="var(--foreground)" size={16} weight="bold" />
+                </Button>
+            } />
+
+            <DropdownMenuContent className="w-50 rounded-[6px]" align="end">
+                <DropdownMenuGroup>
+                    <DropdownMenuItem
+                        className="w-full flex gap-4 items-center cursor-pointer
+                            rounded-[6px] hover:bg-primary-foreground"
+                        onClick={() => router.push('/upload-music')}
+                    >
+                        <MusicNote weight="fill" />
+                        <span className="text-sm">Upload music</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                        className="w-full flex gap-4 items-center cursor-pointer
+                            rounded-[6px] hover:bg-primary-foreground"
+                        onClick={() => router.push('/create-playlist')}
+                    >
+                        <Playlist weight="fill" />
+                        <span className="text-sm">Create playlist</span>
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     )
 }
 

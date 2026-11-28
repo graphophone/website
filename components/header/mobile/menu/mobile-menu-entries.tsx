@@ -1,7 +1,7 @@
 "use client"
 
 import { useContext } from "react"
-import { BellSimple, MusicNote, SignIn, UserPlus } from "phosphor-react"
+import { BellSimple, MusicNote, Playlist, SignIn, UserPlus } from "phosphor-react"
 import { UserContext } from "@/context/userContext"
 import { Spinner } from "@/components/ui/spinner"
 import MobileMenuLink from "./mobile-menu-link"
@@ -42,6 +42,10 @@ function MobileMenuEntries() {
             <MobileMenuLink href="/upload-music">
                 <MusicNote size={20} weight="fill" />
                 Upload music
+            </MobileMenuLink>
+            <MobileMenuLink href="/create-playlist">
+                <Playlist size={20} weight="fill" />
+                Create playlist
             </MobileMenuLink>
             <MobileMenuLink href="/notifications">
                 <BellSimple size={20} weight="fill" />
