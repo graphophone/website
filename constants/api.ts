@@ -57,3 +57,7 @@ export const userCommentsEndpoint = (userId: number, pageNumber: number) =>
 
 const likesBase = '/api/likes';
 export const likeMusicEndpoint = (musicId: number) => `${likesBase}/${musicId}/like`;
+
+const playlistsBase = '/api/playlists';
+export const userPlaylistsEndpoint = (userId: number, lastId?: number) =>
+        `${playlistsBase}/user-playlists/${userId}${lastId === undefined ? '' : `?lastId=${lastId}`}`;
