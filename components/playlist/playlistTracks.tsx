@@ -1,37 +1,37 @@
 "use client";
 
-import { playlistMusicEndpoint, togglePlaylistMusicEndpoint } from "@/constants/api";
+import { playlistTracksEndpoint, togglePlaylistTrackEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { BasicMusicData } from "@/types/music/music";
-import type { PlaylistMusicPage } from "@/types/playlist/playlist";
+import type { BasicTrackData } from "@/types/track/track";
+import type { PlaylistTrackPage } from "@/types/playlist/playlist";
 import { useContext, useEffect, useRef, useState } from "react";
 import { MinusCircle } from "phosphor-react";
-import MusicCard from "../music/musicCard";
+import TrackCard from "../track/trackCard";
 import { DropdownMenuItem } from "../ui/dropdown-menu";
 import { Spinner } from "../ui/spinner";
 
-const musicTexts = {
-  loadError: "Unable to load this playlist's music.",
-  loadMoreError: "Unable to load more music.",
-  empty: "This playlist has no music yet.",
+const tracksTexts = {
+  loadError: "Unable to load this playlist's tracks.",
+  loadMoreError: "Unable to load more tracks.",
+  empty: "This playlist has no tracks yet.",
 };
 
-async function fetchPlaylistMusicPage(playlistId: number, lastId?: number) {
-  const response = await fetch(playlistMusicEndpoint(playlistId, lastId), {
+async function fetchPlaylistTracksPage(playlistId: number, lastId?: number) {
+  const response = await fetch(playlistTracksEndpoint(playlistId, lastId), {
     method: "GET",
   });
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as PlaylistMusicPage;
+  return await response.json() as PlaylistTrackPage;
 }
 
-function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: boolean }) {
+function PlaylistTracks({ playlistId, isOwner }: { playlistId: number; isOwner: boolean }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [music, setMusic] = useState<BasicMusicData[]>([]);
+  const [tracks, setTracks] = useState<BasicTrackData[]>([]);
   const [lastId, setLastId] = useState<number | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,12 +42,12 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
   useEffect(() => {
     (async () => {
       try {
-        const data = await fetchPlaylistMusicPage(playlistId);
-        setMusic(data.music);
+        const data = await fetchPlaylistTracksPage(playlistId);
+        setTracks(data.tracks);
         setLastId(data.lastId);
-        setHasMore(data.music.length > 0);
+        setHasMore(data.tracks.length > 0);
       } catch {
-        setError(musicTexts.loadError);
+        setError(tracksTexts.loadError);
       } finally {
         setIsLoading(false);
       }
@@ -68,13 +68,13 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
       (async () => {
         setIsLoadingNextPage(true);
         try {
-          const data = await fetchPlaylistMusicPage(playlistId, lastId ?? undefined);
-          setMusic(currentMusic => [...currentMusic, ...data.music]);
+          const data = await fetchPlaylistTracksPage(playlistId, lastId ?? undefined);
+          setTracks(currentTracks => [...currentTracks, ...data.tracks]);
           setLastId(data.lastId);
-          setHasMore(data.music.length > 0);
+          setHasMore(data.tracks.length > 0);
           setError(null);
         } catch {
-          setError(musicTexts.loadMoreError);
+          setError(tracksTexts.loadMoreError);
         } finally {
           setIsLoadingNextPage(false);
         }
@@ -84,22 +84,22 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
     return () => observer.disconnect();
   }, [isLoading, isLoadingNextPage, hasMore, lastId, playlistId]);
 
-  const removeMusic = (musicId: number) => {
-    setMusic(currentMusic => currentMusic.filter(item => item.id !== musicId));
+  const removeTrack = (trackId: number) => {
+    setTracks(currentTracks => currentTracks.filter(item => item.id !== trackId));
   };
 
-  const handleRemoveFromPlaylist = async (item: BasicMusicData) => {
-    const response = await userContext.protectedFetch(togglePlaylistMusicEndpoint(playlistId), {
+  const handleRemoveFromPlaylist = async (item: BasicTrackData) => {
+    const response = await userContext.protectedFetch(togglePlaylistTrackEndpoint(playlistId), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ musicId: item.id }),
+      body: JSON.stringify({ trackId: item.id }),
     });
     toastContext.show({
       title: isRequestError(response) ? "Failed to remove from playlist" : "Removed from playlist",
       type: isRequestError(response) ? "error" : "success",
     });
     if (!isRequestError(response)) {
-      removeMusic(item.id);
+      removeTrack(item.id);
     }
   };
 
@@ -110,16 +110,16 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
   return (
     <div className="flex flex-col">
       {error && <p className="text-sm text-destructive">{error}</p>}
-      {music.length === 0 && !error ? (
-        <p className="text-sm text-foreground">{musicTexts.empty}</p>
+      {tracks.length === 0 && !error ? (
+        <p className="text-sm text-foreground">{tracksTexts.empty}</p>
       ) : (
         <>
           <div className="flex flex-col divide-y">
-            {music.map(item => (
-              <MusicCard
+            {tracks.map(item => (
+              <TrackCard
                 key={item.id}
-                music={item}
-                onDeleted={() => removeMusic(item.id)}
+                track={item}
+                onDeleted={() => removeTrack(item.id)}
                 menuItems={isOwner && (
                   <DropdownMenuItem variant="destructive" onClick={() => handleRemoveFromPlaylist(item)}>
                     <MinusCircle />
@@ -138,4 +138,4 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
   );
 }
 
-export default PlaylistMusic;
+export default PlaylistTracks;

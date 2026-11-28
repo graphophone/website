@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 const profileSections = [
   { label: 'All', href: '' },
-  { label: 'Music', href: 'music' },
+  { label: 'Tracks', href: 'tracks' },
   { label: 'Playlists', href: 'playlists' },
   { label: 'Comments', href: 'comments' },
   { label: 'About', href: 'about' },

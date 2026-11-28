@@ -21,10 +21,10 @@ function AddAction() {
                     <DropdownMenuItem
                         className="w-full flex gap-4 items-center cursor-pointer
                             rounded-[6px] hover:bg-primary-foreground"
-                        onClick={() => router.push('/upload-music')}
+                        onClick={() => router.push('/upload-track')}
                     >
                         <MusicNote weight="fill" />
-                        <span className="text-sm">Upload music</span>
+                        <span className="text-sm">Upload track</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                         className="w-full flex gap-4 items-center cursor-pointer

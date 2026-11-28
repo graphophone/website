@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Graphophone",
     short_name: "Graphophone",
-    description: "Music streaming app",
+    description: "Audio streaming app",
     start_url: "/",
     display: "standalone",
     background_color: "#FFFFFF",

@@ -25,32 +25,32 @@ export const updatePasswordEndpoint = `${userBase}/me/password`;
 const categoriesBase = '/api/categories';
 export const searchCategoriesEndpoint = `${categoriesBase}`;
 
-const musicBase = '/api/music';
-export const createMusicEndpoint = `${musicBase}/`;
-export const requestUploadThumbnailEndpoint = (musicId: number) =>
-        `${musicBase}/request-upload-image/${musicId}`;
-export const removeThumbnailEndpoint = (musicId: number) =>
-        `${musicBase}/remove-image/${musicId}`;
-export const notifyUploadThumbnailEndpoint = (musicId: number) =>
-        `${musicBase}/notify-upload-image/${musicId}`;
-export const musicEndpoint = (musicId: number) => `${musicBase}/${musicId}`;
-export const userMusicEndpoint = (userId: number, pageNumber: number) =>
-        `${musicBase}/user/${userId}?pageNumber=${pageNumber}`;
-export const updateMusicEndpoint = (musicId: number) => `${musicBase}/${musicId}`;
-export const deleteMusicEndpoint = (musicId: number) => `${musicBase}/${musicId}`;
-export const requestUploadMusicAudioEndpoint = (musicId: number) =>
-        `${musicBase}/request-upload-audio/${musicId}`;
-export const notifyUploadMusicAudioEndpoint = (musicId: number) =>
-        `${musicBase}/notify-upload-audio/${musicId}`;
-export const requestMusicPlayEndpoint = (musicId: number) => `${musicBase}/${musicId}/play`;
-export const toggleMusicLikeEndpoint = (musicId: number) => `${musicBase}/${musicId}/like`;
+const tracksBase = '/api/tracks';
+export const createTrackEndpoint = `${tracksBase}/`;
+export const requestUploadThumbnailEndpoint = (trackId: number) =>
+        `${tracksBase}/request-upload-image/${trackId}`;
+export const removeThumbnailEndpoint = (trackId: number) =>
+        `${tracksBase}/remove-image/${trackId}`;
+export const notifyUploadThumbnailEndpoint = (trackId: number) =>
+        `${tracksBase}/notify-upload-image/${trackId}`;
+export const trackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
+export const userTracksEndpoint = (userId: number, pageNumber: number) =>
+        `${tracksBase}/user/${userId}?pageNumber=${pageNumber}`;
+export const updateTrackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
+export const deleteTrackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
+export const requestUploadTrackAudioEndpoint = (trackId: number) =>
+        `${tracksBase}/request-upload-audio/${trackId}`;
+export const notifyUploadTrackAudioEndpoint = (trackId: number) =>
+        `${tracksBase}/notify-upload-audio/${trackId}`;
+export const requestTrackPlayEndpoint = (trackId: number) => `${tracksBase}/${trackId}/play`;
+export const toggleTrackLikeEndpoint = (trackId: number) => `${tracksBase}/${trackId}/like`;
 
 const commentsBase = '/api/comments';
 export const createCommentEndpoint = `${commentsBase}/`;
 export const commentEndpoint = (commentId: number) => `${commentsBase}/${commentId}`;
 export const toggleCommentLikeEndpoint = (commentId: number) => `${commentsBase}/${commentId}/like`;
-export const musicCommentsEndpoint = (musicId: number, pageNumber: number) =>
-        `${commentsBase}/music/${musicId}?pageNumber=${pageNumber}`;
+export const trackCommentsEndpoint = (trackId: number, pageNumber: number) =>
+        `${commentsBase}/track/${trackId}?pageNumber=${pageNumber}`;
 export const userCommentsEndpoint = (userId: number, pageNumber: number) =>
         `${commentsBase}/user/${userId}?pageNumber=${pageNumber}`;
 
@@ -59,7 +59,7 @@ export const createPlaylistEndpoint = `${playlistsBase}/`;
 export const userPlaylistsEndpoint = (userId: number, lastId?: number) =>
         `${playlistsBase}/user/${userId}${lastId === undefined ? '' : `?lastId=${lastId}`}`;
 export const playlistEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}`;
-export const togglePlaylistMusicEndpoint = (playlistId: number) =>
-        `${playlistsBase}/${playlistId}/music`;
-export const playlistMusicEndpoint = (playlistId: number, lastId?: number) =>
-        `${playlistsBase}/${playlistId}/music${lastId === undefined ? '' : `?lastId=${lastId}`}`;
+export const togglePlaylistTrackEndpoint = (playlistId: number) =>
+        `${playlistsBase}/${playlistId}/tracks`;
+export const playlistTracksEndpoint = (playlistId: number, lastId?: number) =>
+        `${playlistsBase}/${playlistId}/tracks${lastId === undefined ? '' : `?lastId=${lastId}`}`;

@@ -1,4 +1,4 @@
-import { BasicMusicData } from "../music/music";
+import { BasicTrackData } from "../track/track";
 import { BasicUserData } from "../user/profile";
 
 export interface BasicPlaylistData {
@@ -8,8 +8,8 @@ export interface BasicPlaylistData {
     thumbnailUrl?: string;
 }
 
-export interface PlaylistMusicPage {
-    music: BasicMusicData[];
+export interface PlaylistTrackPage {
+    tracks: BasicTrackData[];
     lastId: number | null;
 }
 

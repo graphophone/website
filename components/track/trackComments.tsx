@@ -1,6 +1,6 @@
 "use client";
 
-import { createCommentEndpoint, musicCommentsEndpoint } from "@/constants/api";
+import { createCommentEndpoint, trackCommentsEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext, type IUserContext } from "@/context/userContext";
 import { withLike, withoutDuplicates } from "@/lib/comment";
@@ -21,10 +21,10 @@ const commentsTexts = {
 
 async function fetchCommentsPage(
   userContext: IUserContext,
-  musicId: number,
+  trackId: number,
   pageNumber: number,
 ) {
-  const response = await userContext.protectedFetch(musicCommentsEndpoint(musicId, pageNumber), {
+  const response = await userContext.protectedFetch(trackCommentsEndpoint(trackId, pageNumber), {
     method: "GET",
   });
   if (isRequestError(response)) {
@@ -33,7 +33,7 @@ async function fetchCommentsPage(
   return await response.json() as CommentsPage;
 }
 
-function MusicComments({ musicId }: { musicId: number }) {
+function TrackComments({ trackId }: { trackId: number }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const [comments, setComments] = useState<CommentData[]>([]);
@@ -49,7 +49,7 @@ function MusicComments({ musicId }: { musicId: number }) {
   useEffect(() => {
     (async () => {
       try {
-        const data = await fetchCommentsPage(userContext, musicId, 1);
+        const data = await fetchCommentsPage(userContext, trackId, 1);
         setComments(data.comments);
         setTotalPages(data.totalPages);
         setPageNumber(1);
@@ -59,7 +59,7 @@ function MusicComments({ musicId }: { musicId: number }) {
         setIsLoading(false);
       }
     })();
-  }, [userContext, musicId]);
+  }, [userContext, trackId]);
 
   useEffect(() => {
     const endOfList = endOfListRef.current;
@@ -75,7 +75,7 @@ function MusicComments({ musicId }: { musicId: number }) {
       (async () => {
         setIsLoadingNextPage(true);
         try {
-          const data = await fetchCommentsPage(userContext, musicId, pageNumber + 1);
+          const data = await fetchCommentsPage(userContext, trackId, pageNumber + 1);
           setComments(currentComments => [
             ...currentComments,
             ...withoutDuplicates(currentComments, data.comments),
@@ -92,11 +92,11 @@ function MusicComments({ musicId }: { musicId: number }) {
     });
     observer.observe(endOfList);
     return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, pageNumber, totalPages, userContext, musicId]);
+  }, [isLoading, isLoadingNextPage, pageNumber, totalPages, userContext, trackId]);
 
   const reloadFirstPage = async () => {
     try {
-      const data = await fetchCommentsPage(userContext, musicId, 1);
+      const data = await fetchCommentsPage(userContext, trackId, 1);
       setComments(data.comments);
       setTotalPages(data.totalPages);
       setPageNumber(1);
@@ -132,7 +132,7 @@ function MusicComments({ musicId }: { musicId: number }) {
     const response = await userContext.protectedFetch(createCommentEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ musicId: Number(musicId), content }),
+      body: JSON.stringify({ trackId: Number(trackId), content }),
     });
 
     if (isRequestError(response)) {
@@ -200,4 +200,4 @@ function MusicComments({ musicId }: { musicId: number }) {
   );
 }
 
-export default MusicComments;
+export default TrackComments;

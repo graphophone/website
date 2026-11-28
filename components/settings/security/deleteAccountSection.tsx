@@ -54,7 +54,7 @@ function DeleteAccountSection() {
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
         title="Delete your account?"
-        description="This cannot be undone. Your profile and all uploaded music will be removed permanently."
+        description="This cannot be undone. Your profile and all uploaded tracks will be removed permanently."
         confirmLabel="Delete account"
         onConfirm={handleDelete}
       />

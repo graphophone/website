@@ -12,7 +12,7 @@ import { Card, CardContent } from "../ui/card";
 import { Spinner } from "../ui/spinner";
 import S3Image from "../s3Image";
 import UserChip from "../user/userChip";
-import PlaylistMusic from "./playlistMusic";
+import PlaylistTracks from "./playlistTracks";
 import PlaylistMenu from "./playlistMenu";
 
 function PlaylistOverview({ playlistId }: { playlistId: number }) {
@@ -100,7 +100,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
           </div>
         </div>
         <section className="flex flex-col border-t pt-4">
-          <PlaylistMusic playlistId={playlistId} isOwner={isOwner} />
+          <PlaylistTracks playlistId={playlistId} isOwner={isOwner} />
         </section>
       </CardContent>
     </Card>

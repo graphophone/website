@@ -3,12 +3,12 @@
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Controller, useForm } from 'react-hook-form';
-import { UploadMusicForm, uploadMusicSchema } from '@/types/music/forms';
+import { UploadTrackForm, uploadTrackSchema } from '@/types/track/forms';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from '@/components/ui/input-group';
-import CategoriesSelect from '@/components/upload-music/categoriesSelect';
-import ThumbnailUpload from '@/components/upload-music/thumbnailUpload';
+import CategoriesSelect from '@/components/upload-track/categoriesSelect';
+import ThumbnailUpload from '@/components/upload-track/thumbnailUpload';
 import { CategoryData } from '@/types/category/category';
 import { Button } from '@/components/ui/button';
 import { useContext, useState } from 'react';
@@ -17,19 +17,19 @@ import { UserContext } from '@/context/userContext';
 import { isRequestError } from '@/lib/error';
 import { ToastContext } from '@/context/toastContext';
 import { useRouter } from 'next/navigation';
-import AudioUpload from '@/components/upload-music/audioUpload';
+import AudioUpload from '@/components/upload-track/audioUpload';
 import { AssetContext } from '@/context/assetContext';
-import { notifyUploadThumbnailEndpoint, notifyUploadMusicAudioEndpoint, removeThumbnailEndpoint, requestUploadThumbnailEndpoint, requestUploadMusicAudioEndpoint, createMusicEndpoint } from '@/constants/api';
+import { notifyUploadThumbnailEndpoint, notifyUploadTrackAudioEndpoint, removeThumbnailEndpoint, requestUploadThumbnailEndpoint, requestUploadTrackAudioEndpoint, createTrackEndpoint } from '@/constants/api';
 
-function UploadMusicInformationPage() {
+function UploadTrackInformationPage() {
   const router = useRouter();
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const assetContext = useContext(AssetContext);
   const [isLoading, setIsLoading] = useState(false);
 
-  const uploadMusicForm = useForm<UploadMusicForm>({
-    resolver: zodResolver(uploadMusicSchema),
+  const uploadTrackForm = useForm<UploadTrackForm>({
+    resolver: zodResolver(uploadTrackSchema),
     defaultValues: {
       title: '',
       description: undefined,
@@ -40,11 +40,11 @@ function UploadMusicInformationPage() {
     mode: 'onTouched',
   });
 
-  const handleThumbnailUpload = async (musicId: number, thumbnail?: File) => {
+  const handleThumbnailUpload = async (trackId: number, thumbnail?: File) => {
     const uploadError = await assetContext.uploadAsset({
-      requestUploadEndpoint: requestUploadThumbnailEndpoint(musicId),
-      notifyUploadEndpoint: notifyUploadThumbnailEndpoint(musicId),
-      removeEndpoint: removeThumbnailEndpoint(musicId),
+      requestUploadEndpoint: requestUploadThumbnailEndpoint(trackId),
+      notifyUploadEndpoint: notifyUploadThumbnailEndpoint(trackId),
+      removeEndpoint: removeThumbnailEndpoint(trackId),
     }, thumbnail ?? null);
 
     if (uploadError === "remove_fail") {
@@ -70,10 +70,10 @@ function UploadMusicInformationPage() {
     }
   };
 
-  const handleAudioUpload = async (musicId: number, audio: File) => {
+  const handleAudioUpload = async (trackId: number, audio: File) => {
     const uploadError = await assetContext.uploadAsset({
-      requestUploadEndpoint: requestUploadMusicAudioEndpoint(musicId),
-      notifyUploadEndpoint: notifyUploadMusicAudioEndpoint(musicId),
+      requestUploadEndpoint: requestUploadTrackAudioEndpoint(trackId),
+      notifyUploadEndpoint: notifyUploadTrackAudioEndpoint(trackId),
       removeEndpoint: 'never used',
     }, audio);
 
@@ -100,13 +100,13 @@ function UploadMusicInformationPage() {
     }
   };
 
-  const handleSubmit = async (data: UploadMusicForm) => {
+  const handleSubmit = async (data: UploadTrackForm) => {
     if (!data.audio) {
       return;
     }
     setIsLoading(true);
 
-    const uploadRes = await userContext.protectedFetch(createMusicEndpoint, {
+    const uploadRes = await userContext.protectedFetch(createTrackEndpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -119,7 +119,7 @@ function UploadMusicInformationPage() {
     });
     if (isRequestError(uploadRes)) {
       toastContext.show({
-        title: "Failed to upload music data",
+        title: "Failed to upload track data",
         description: "Try again later",
         type: "error",
       });
@@ -127,23 +127,23 @@ function UploadMusicInformationPage() {
       return;
     }
 
-    const musicId = await uploadRes.json();
+    const trackId = await uploadRes.json();
     const requests = [];
     if (data.thumbnail) {
-      requests.push(handleThumbnailUpload(musicId, data.thumbnail));
+      requests.push(handleThumbnailUpload(trackId, data.thumbnail));
     }
-    requests.push(handleAudioUpload(musicId, data.audio));
+    requests.push(handleAudioUpload(trackId, data.audio));
     await Promise.allSettled(requests);
 
     toastContext.show({
       title: "Uploaded successfully",
       type: "success",
     });
-    router.push(`/music/${musicId}`);
+    router.push(`/tracks/${trackId}`);
   };
 
   const resetForm = () => {
-    uploadMusicForm.setValues({
+    uploadTrackForm.setValues({
       title: '',
       description: '',
       categories: [],
@@ -154,15 +154,15 @@ function UploadMusicInformationPage() {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Enter music data</CardTitle>
+        <CardTitle>Enter track data</CardTitle>
       </CardHeader>
       <CardContent>
         <fieldset disabled={false}>
-          <form id="edit-profile-form" onSubmit={uploadMusicForm.handleSubmit(handleSubmit)}>
+          <form id="edit-profile-form" onSubmit={uploadTrackForm.handleSubmit(handleSubmit)}>
             <FieldGroup className="flex flex-row flex-wrap md:flex-nowrap gap-4.5">
               <Controller
                 name="thumbnail"
-                control={uploadMusicForm.control}
+                control={uploadTrackForm.control}
                 render={({ field, fieldState }) => (
                   <Field className="w-fit h-fit">
                     <FieldLabel>
@@ -182,7 +182,7 @@ function UploadMusicInformationPage() {
 
               <Controller
                 name="audio"
-                control={uploadMusicForm.control}
+                control={uploadTrackForm.control}
                 render={({ field, fieldState }) => (
                   <Field className="w-fit h-fit">
                     <FieldLabel>
@@ -204,7 +204,7 @@ function UploadMusicInformationPage() {
               <div className="w-full md:w-auto grow flex flex-col gap-2">
                 <Controller
                   name="title"
-                  control={uploadMusicForm.control}
+                  control={uploadTrackForm.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel htmlFor="title">
@@ -214,7 +214,7 @@ function UploadMusicInformationPage() {
                         {...field}
                         id="title"
                         aria-invalid={fieldState.invalid}
-                        placeholder="Music title"
+                        placeholder="Track title"
                         autoComplete="off"
                         className="placeholder:text-foreground/50"
                       />
@@ -227,11 +227,11 @@ function UploadMusicInformationPage() {
 
                 <Controller
                   name="categories"
-                  control={uploadMusicForm.control}
+                  control={uploadTrackForm.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel htmlFor="categories">
-                        Categories for the music
+                        Categories for the track
                       </FieldLabel>
                       <CategoriesSelect
                         selected={field.value}
@@ -250,7 +250,7 @@ function UploadMusicInformationPage() {
 
                 <Controller
                   name="description"
-                  control={uploadMusicForm.control}
+                  control={uploadTrackForm.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel htmlFor="description">
@@ -260,7 +260,7 @@ function UploadMusicInformationPage() {
                         <InputGroupTextarea
                           {...field}
                           id="description"
-                          placeholder="Tell something the music"
+                          placeholder="Tell something about the track"
                           rows={3}
                           className="resize-none placeholder:text-foreground/50"
                           aria-invalid={fieldState.invalid}
@@ -285,7 +285,7 @@ function UploadMusicInformationPage() {
       <CardFooter className="gap-2.5">
         <Button
           className="cursor-pointer relative"
-          disabled={!uploadMusicForm.formState.isValid || isLoading}
+          disabled={!uploadTrackForm.formState.isValid || isLoading}
           type="submit"
           form="edit-profile-form"
         >
@@ -308,4 +308,4 @@ function UploadMusicInformationPage() {
   )
 }
 
-export default UploadMusicInformationPage
+export default UploadTrackInformationPage

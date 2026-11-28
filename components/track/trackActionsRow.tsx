@@ -22,7 +22,7 @@ interface Props {
   className?: string;
 }
 
-function MusicActionsRow({
+function TrackActionsRow({
   durationSeconds,
   isLiked,
   isPlaying,
@@ -77,4 +77,4 @@ function MusicActionsRow({
   );
 }
 
-export default MusicActionsRow;
+export default TrackActionsRow;

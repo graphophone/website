@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteMusicEndpoint } from "@/constants/api";
+import { deleteTrackEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
@@ -17,25 +17,25 @@ import {
 import ConfirmDialog from "../confirmDialog";
 
 interface Props {
-  musicId: number;
+  trackId: number;
   isOwner: boolean;
   isUploaded: boolean;
   onDeleted: () => void;
   children?: React.ReactNode;
 }
 
-function MusicMenu({ musicId, isOwner, isUploaded, onDeleted, children }: Props) {
+function TrackMenu({ trackId, isOwner, isUploaded, onDeleted, children }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const router = useRouter();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const handleDelete = async () => {
-    const response = await userContext.protectedFetch(deleteMusicEndpoint(musicId), {
+    const response = await userContext.protectedFetch(deleteTrackEndpoint(trackId), {
       method: "DELETE",
     });
     toastContext.show({
-      title: isRequestError(response) ? "Failed to delete music" : "Music deleted",
+      title: isRequestError(response) ? "Failed to delete track" : "Track deleted",
       type: isRequestError(response) ? "error" : "success",
     });
     if (!isRequestError(response)) {
@@ -60,7 +60,7 @@ function MusicMenu({ musicId, isOwner, isUploaded, onDeleted, children }: Props)
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {isOwner && (
-            <DropdownMenuItem onClick={() => router.push(`/music/${musicId}/edit`)}>
+            <DropdownMenuItem onClick={() => router.push(`/tracks/${trackId}/edit`)}>
               <Pencil />
               Edit
             </DropdownMenuItem>
@@ -92,4 +92,4 @@ function MusicMenu({ musicId, isOwner, isUploaded, onDeleted, children }: Props)
   );
 }
 
-export default MusicMenu;
+export default TrackMenu;

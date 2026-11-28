@@ -1,11 +1,11 @@
 "use client";
 
-import { toggleMusicLikeEndpoint } from "@/constants/api";
+import { toggleTrackLikeEndpoint } from "@/constants/api";
 import { UserContext } from "@/context/userContext";
 import { PlayerContext } from "@/context/playerContext";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
-import type { MusicLikeData } from "@/types/music/music";
+import type { TrackLikeData } from "@/types/track/track";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useState } from "react";
@@ -24,29 +24,29 @@ const formatTime = (seconds: number) => {
 function AudioPlayer() {
   const userContext = useContext(UserContext);
   const {
-    currentMusic,
+    currentTrack,
     isPlaying,
     currentTime,
     duration,
     togglePlay,
     seek,
-    playNextMusic,
-    playPreviousMusic,
+    playNextTrack,
+    playPreviousTrack,
   } = useContext(PlayerContext);
   const [scrubTime, setScrubTime] = useState<number | null>(null);
   const toastContext = useContext(ToastContext);
-  const [likedMusic, setLikedMusic] = useState<{ id: number; isLiked: boolean } | null>(null);
+  const [likedTrack, setLikedTrack] = useState<{ id: number; isLiked: boolean } | null>(null);
   const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
   const swipeHandlers = useHorizontalSwipe({
-    onSwipeLeft: playNextMusic,
-    onSwipeRight: playPreviousMusic,
+    onSwipeLeft: playNextTrack,
+    onSwipeRight: playPreviousTrack,
   });
 
-  if (!userContext.user || !currentMusic) {
+  if (!userContext.user || !currentTrack) {
     return null;
   }
 
-  const totalSeconds = duration || currentMusic.durationSeconds || 0;
+  const totalSeconds = duration || currentTrack.durationSeconds || 0;
   const sliderValue = Math.min(scrubTime ?? currentTime, totalSeconds);
 
   const commitScrub = () => {
@@ -56,18 +56,18 @@ function AudioPlayer() {
     }
   };
 
-  const isLiked = likedMusic?.id === currentMusic.id ? likedMusic.isLiked : currentMusic.isLiked;
+  const isLiked = likedTrack?.id === currentTrack.id ? likedTrack.isLiked : currentTrack.isLiked;
 
   const handleLike = async () => {
-    const response = await userContext.protectedFetch(toggleMusicLikeEndpoint(currentMusic.id), {
+    const response = await userContext.protectedFetch(toggleTrackLikeEndpoint(currentTrack.id), {
       method: "PATCH",
     });
     if (isRequestError(response)) {
-      toastContext.show({ title: "Failed to like music", type: "error" });
+      toastContext.show({ title: "Failed to like track", type: "error" });
       return;
     }
-    const { isLiked: newIsLiked }: MusicLikeData = await response.json();
-    setLikedMusic({ id: currentMusic.id, isLiked: newIsLiked });
+    const { isLiked: newIsLiked }: TrackLikeData = await response.json();
+    setLikedTrack({ id: currentTrack.id, isLiked: newIsLiked });
   };
 
   return (
@@ -77,29 +77,29 @@ function AudioPlayer() {
         {...swipeHandlers}
       >
         <div className="relative hidden size-20 shrink-0 overflow-clip rounded-[6px] md:col-start-1 md:row-span-2 md:row-start-1 md:block">
-          {currentMusic.thumbnailUrl ? (
+          {currentTrack.thumbnailUrl ? (
             <S3Image
-              src={currentMusic.thumbnailUrl}
-              alt="music thumbnail"
+              src={currentTrack.thumbnailUrl}
+              alt="track thumbnail"
               fill={true}
               style={{ objectFit: "cover" }}
             />
           ) : (
-            <Image src="/images/empty_thumbnail.png" fill={true} alt="empty music thumbnail" />
+            <Image src="/images/empty_thumbnail.png" fill={true} alt="empty track thumbnail" />
           )}
         </div>
 
         <div className="col-start-2 row-start-1 flex min-w-0 items-center justify-between gap-3 md:col-span-5">
           <Link
-            href={`/music/${currentMusic.id}`}
+            href={`/tracks/${currentTrack.id}`}
             className="truncate text-sm font-bold md:text-lg"
-            title={currentMusic.title}
+            title={currentTrack.title}
           >
-            {currentMusic.title}
+            {currentTrack.title}
           </Link>
           <div className="hidden shrink-0 md:block">
-            {currentMusic.uploader ?
-              <UserChip profile={currentMusic.uploader} /> :
+            {currentTrack.uploader ?
+              <UserChip profile={currentTrack.uploader} /> :
               <span className="text-sm text-foreground/50">Failed to get user</span>
             }
           </div>
@@ -110,7 +110,7 @@ function AudioPlayer() {
           size="icon"
           className="hidden cursor-pointer text-foreground md:col-start-2 md:row-start-2 md:inline-flex"
           aria-label="Previous track"
-          onClick={playPreviousMusic}
+          onClick={playPreviousTrack}
         >
           <SkipBack />
         </Button>
@@ -132,7 +132,7 @@ function AudioPlayer() {
           size="icon"
           className="hidden cursor-pointer text-foreground md:col-start-4 md:row-start-2 md:inline-flex"
           aria-label="Next track"
-          onClick={playNextMusic}
+          onClick={playNextTrack}
         >
           <SkipForward />
         </Button>
@@ -175,7 +175,7 @@ function AudioPlayer() {
         </div>
       </div>
       <AddToPlaylistDialog
-        musicId={currentMusic.id}
+        trackId={currentTrack.id}
         isOpen={isAddToPlaylistOpen}
         onOpenChange={setIsAddToPlaylistOpen}
       />

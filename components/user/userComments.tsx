@@ -8,7 +8,7 @@ import type { CommentData, CommentsPage } from "@/types/comment/comment";
 import type { BasicUserData } from "@/types/user/profile";
 import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
-import CommentCard from "../music/commentCard";
+import CommentCard from "../track/commentCard";
 import { Spinner } from "../ui/spinner";
 
 const commentsTexts = {
@@ -132,15 +132,15 @@ function UserComments({ profile }: { profile: BasicUserData }) {
               <CommentCard
                 key={item.commentId}
                 comment={item}
-                header={item.music ?
+                header={item.track ?
                   <Link
-                    href={`/music/${item.music.id}`}
+                    href={`/tracks/${item.track.id}`}
                     className="min-w-0 truncate font-bold hover:brightness-75"
-                    title={item.music.title}
+                    title={item.track.title}
                   >
-                    {item.music.title}
+                    {item.track.title}
                   </Link> :
-                  <span className="text-sm text-foreground/50">Failed to get music</span>
+                  <span className="text-sm text-foreground/50">Failed to get track</span>
                 }
                 isOwner={isOwner}
                 onUpdated={content => updateComment(item.commentId, content)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { togglePlaylistMusicEndpoint, userPlaylistsEndpoint } from "@/constants/api";
+import { togglePlaylistTrackEndpoint, userPlaylistsEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
@@ -20,7 +20,7 @@ const playlistsTexts = {
   loadMoreError: "Unable to load more playlists.",
   empty: "You don't have any playlists yet.",
   notFound: "No playlists found.",
-  loggedOut: "Log in to add music to your playlists.",
+  loggedOut: "Log in to add tracks to your playlists.",
 };
 
 async function fetchMyPlaylistsPage(userId: number, lastId?: number) {
@@ -34,12 +34,12 @@ async function fetchMyPlaylistsPage(userId: number, lastId?: number) {
 }
 
 interface Props {
-  musicId: number;
+  trackId: number;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
-function AddToPlaylistDialog({ musicId, isOpen, onOpenChange }: Props) {
+function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const [playlists, setPlaylists] = useState<BasicPlaylistData[]>([]);
@@ -107,10 +107,10 @@ function AddToPlaylistDialog({ musicId, isOpen, onOpenChange }: Props) {
 
   const handleToggle = async (playlistId: number) => {
     setTogglingPlaylistId(playlistId);
-    const response = await userContext.protectedFetch(togglePlaylistMusicEndpoint(playlistId), {
+    const response = await userContext.protectedFetch(togglePlaylistTrackEndpoint(playlistId), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ musicId: Number(musicId) }),
+      body: JSON.stringify({ trackId: Number(trackId) }),
     });
     setTogglingPlaylistId(null);
     if (isRequestError(response)) {
@@ -118,7 +118,7 @@ function AddToPlaylistDialog({ musicId, isOpen, onOpenChange }: Props) {
       return;
     }
     const { isAdded }: PlaylistMembershipData = await response.json();
-    // show whether the music is in each playlist once the backend returns it
+    // show whether the track is in each playlist once the backend returns it
     toastContext.show({
       title: isAdded ? "Added to playlist" : "Removed from playlist",
       type: "success",

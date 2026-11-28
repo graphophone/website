@@ -11,7 +11,7 @@ function HeaderSearch() {
             </InputGroupAddon>
             <InputGroupInput
                 type="search"
-                placeholder="Search music and users"
+                placeholder="Search tracks and users"
                 aria-label="Search"
                 className="placeholder:text-foreground/50"
             />

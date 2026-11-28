@@ -39,9 +39,9 @@ function MobileMenuEntries() {
     return (
         <>
             <MobileProfileLink user={userContext.user} />
-            <MobileMenuLink href="/upload-music">
+            <MobileMenuLink href="/upload-track">
                 <MusicNote size={20} weight="fill" />
-                Upload music
+                Upload track
             </MobileMenuLink>
             <MobileMenuLink href="/create-playlist">
                 <Playlist size={20} weight="fill" />

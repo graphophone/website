@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  toggleMusicLikeEndpoint,
-  musicEndpoint,
+  toggleTrackLikeEndpoint,
+  trackEndpoint,
 } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import { formatCreatedAt } from "@/lib/utils";
-import { FullMusicData, MusicLikeData } from "@/types/music/music";
+import { FullTrackData, TrackLikeData } from "@/types/track/track";
 import { useContext, useEffect, useState } from "react";
 import { Card, CardContent } from "../ui/card";
 import { ToastContext } from "@/context/toastContext";
@@ -20,24 +20,24 @@ import Image from "next/image";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { ChatCircle } from "phosphor-react";
-import MusicMenu from "./musicMenu";
-import MusicActionsRow from "./musicActionsRow";
-import MusicComments from "./musicComments";
+import TrackMenu from "./trackMenu";
+import TrackActionsRow from "./trackActionsRow";
+import TrackComments from "./trackComments";
 import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
 
-function MusicData({ musicId }: { musicId: number }) {
+function TrackData({ trackId }: { trackId: number }) {
   const userContext = useContext(UserContext);
-  const { currentMusic, isPlaying, playMusic, togglePlay } = useContext(PlayerContext);
+  const { currentTrack, isPlaying, playTrack, togglePlay } = useContext(PlayerContext);
   const router = useRouter();
-  const [musicData, setMusicData] = useState<FullMusicData | null>(null);
+  const [trackData, setTrackData] = useState<FullTrackData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
   const toastContext = useContext(ToastContext);
-  const isUploaded = musicData?.uploadStatus === "uploaded";
-  const isOwner = !!musicData?.uploader && userContext.user?.userId === musicData.uploader.userId;
-  const isCurrent = musicData !== null && currentMusic?.id === musicData.id;
-  const description = musicData?.description ?? "";
+  const isUploaded = trackData?.uploadStatus === "uploaded";
+  const isOwner = !!trackData?.uploader && userContext.user?.userId === trackData.uploader.userId;
+  const isCurrent = trackData !== null && currentTrack?.id === trackData.id;
+  const description = trackData?.description ?? "";
   const hasLongDescription = description.length > 64;
   const visibleDescription = isDescriptionExpanded || !hasLongDescription
     ? description
@@ -46,13 +46,13 @@ function MusicData({ musicId }: { musicId: number }) {
   useEffect(() => {
     (async () => {
       setIsLoading(true);
-      const res = await userContext.protectedFetch(musicEndpoint(musicId), {
+      const res = await userContext.protectedFetch(trackEndpoint(trackId), {
         method: "GET",
       });
 
       if (isRequestError(res)) {
         toastContext.show({
-          title: "Music not found",
+          title: "Track not found",
           description: "Try again later",
           type: "error",
         });
@@ -61,39 +61,39 @@ function MusicData({ musicId }: { musicId: number }) {
         return;
       }
 
-      const data: FullMusicData = await res.json();
-      setMusicData(data);
+      const data: FullTrackData = await res.json();
+      setTrackData(data);
       setIsLoading(false);
     })();
-  }, [musicId, router, toastContext, userContext]);
+  }, [trackId, router, toastContext, userContext]);
 
   const handleLike = async () => {
-    const response = await userContext.protectedFetch(toggleMusicLikeEndpoint(musicId), {
+    const response = await userContext.protectedFetch(toggleTrackLikeEndpoint(trackId), {
       method: "PATCH",
     });
     if (isRequestError(response)) {
       toastContext.show({
-        title: "Failed to like music",
+        title: "Failed to like track",
         type: "error",
       });
       return;
     }
 
-    const { isLiked }: MusicLikeData = await response.json();
-    setMusicData(currentMusicData => {
-      if (!currentMusicData) {
-        return currentMusicData;
+    const { isLiked }: TrackLikeData = await response.json();
+    setTrackData(currentTrackData => {
+      if (!currentTrackData) {
+        return currentTrackData;
       }
 
       return {
-        ...currentMusicData,
+        ...currentTrackData,
         isLiked,
-        likeCount: currentMusicData.likeCount + Number(isLiked) - Number(currentMusicData.isLiked),
+        likeCount: currentTrackData.likeCount + Number(isLiked) - Number(currentTrackData.isLiked),
       };
     });
   };
 
-  if (isLoading || musicData === null) {
+  if (isLoading || trackData === null) {
     return (
       <div className="w-full h-full flex justify-center items-center">
         <Spinner className="size-32" />
@@ -106,31 +106,31 @@ function MusicData({ musicId }: { musicId: number }) {
       <CardContent className="w-full h-full flex flex-col gap-4.5">
         <div className="grid w-full grid-cols-[auto_minmax(0,1fr)] gap-3 md:grid-rows-[auto_1fr] md:gap-x-4.5 md:gap-y-2">
           <div className="relative size-24 overflow-clip rounded-[6px] md:row-span-2 md:size-48">
-            {musicData.thumbnailUrl ?
+            {trackData.thumbnailUrl ?
               <S3Image
-                src={musicData.thumbnailUrl}
-                alt="music thumbnail"
+                src={trackData.thumbnailUrl}
+                alt="track thumbnail"
                 style={{ objectFit: "cover" }}
                 fill={true}
               /> :
               <Image
                 src="/images/empty_thumbnail.png"
                 fill={true}
-                alt="empty music thumbnail"
+                alt="empty track thumbnail"
               />
             }
           </div>
 
           <div className="min-w-0 flex flex-col gap-2">
             <div className="flex items-start gap-2">
-              <h1 className="min-w-0 flex-1 line-clamp-2 break-words text-xl font-bold md:text-3xl" title={musicData.title}>
-                {musicData.title}
+              <h1 className="min-w-0 flex-1 line-clamp-2 break-words text-xl font-bold md:text-3xl" title={trackData.title}>
+                {trackData.title}
               </h1>
-              {musicData.uploadStatus !== "uploaded" && (
-                <Badge className="shrink-0">{musicData.uploadStatus}</Badge>
+              {trackData.uploadStatus !== "uploaded" && (
+                <Badge className="shrink-0">{trackData.uploadStatus}</Badge>
               )}
-              <MusicMenu
-                musicId={musicId}
+              <TrackMenu
+                trackId={trackId}
                 isOwner={isOwner}
                 isUploaded={isUploaded}
                 onDeleted={() => router.push("/")}
@@ -138,7 +138,7 @@ function MusicData({ musicId }: { musicId: number }) {
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm text-foreground">
               <span className="font-semibold">Categories:</span>
-              {musicData.categories.length > 0 ? musicData.categories.map(category => (
+              {trackData.categories.length > 0 ? trackData.categories.map(category => (
                 <Badge key={category.id} variant="outline" className="text-foreground">
                   {category.name}
                 </Badge>
@@ -146,28 +146,28 @@ function MusicData({ musicId }: { musicId: number }) {
                 <span>No categories</span>
               )}
             </div>
-            {musicData.uploader ?
-              <UserChip profile={musicData.uploader} /> :
+            {trackData.uploader ?
+              <UserChip profile={trackData.uploader} /> :
               <span className="text-sm text-foreground/50">Failed to get user</span>
             }
           </div>
 
           {isUploaded && (
-            <MusicActionsRow
+            <TrackActionsRow
               className="col-span-2 md:col-span-1 md:self-end"
-              durationSeconds={musicData.durationSeconds}
-              isLiked={musicData.isLiked}
+              durationSeconds={trackData.durationSeconds}
+              isLiked={trackData.isLiked}
               isPlaying={isCurrent && isPlaying}
-              playCount={musicData.playCount}
-              likeCount={musicData.likeCount}
-              onPlay={() => (isCurrent ? togglePlay() : void playMusic(musicData))}
+              playCount={trackData.playCount}
+              likeCount={trackData.likeCount}
+              onPlay={() => (isCurrent ? togglePlay() : void playTrack(trackData))}
               onLike={handleLike}
               onAddToPlaylist={() => setIsAddToPlaylistOpen(true)}
             />
           )}
         </div>
         <AddToPlaylistDialog
-          musicId={musicId}
+          trackId={trackId}
           isOpen={isAddToPlaylistOpen}
           onOpenChange={setIsAddToPlaylistOpen}
         />
@@ -188,7 +188,7 @@ function MusicData({ musicId }: { musicId: number }) {
         )}
         <span className="text-sm text-foreground">
           <span className="font-semibold">Created: </span>
-          {formatCreatedAt(musicData.createdAt)}
+          {formatCreatedAt(trackData.createdAt)}
         </span>
         <section className="flex flex-col gap-3 border-t pt-4">
           <div className="flex items-center gap-2">
@@ -196,7 +196,7 @@ function MusicData({ musicId }: { musicId: number }) {
             <h2 className="text-xl font-semibold">Comments</h2>
           </div>
           {isUploaded ?
-            <MusicComments musicId={musicId} /> :
+            <TrackComments trackId={trackId} /> :
             <p className="text-sm text-foreground">
               No actions can be performed until this track is uploaded.
             </p>
@@ -207,4 +207,4 @@ function MusicData({ musicId }: { musicId: number }) {
   )
 }
 
-export default MusicData
+export default TrackData

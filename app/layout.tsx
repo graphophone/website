@@ -18,7 +18,7 @@ const font = Open_Sans({
 
 export const metadata: Metadata = {
   title: "Graphophone",
-  description: "Music streaming app",
+  description: "Audio streaming app",
   applicationName: "Graphophone",
   appleWebApp: {
     capable: true,

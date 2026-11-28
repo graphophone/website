@@ -1,4 +1,4 @@
-import { BasicMusicData } from "../music/music";
+import { BasicTrackData } from "../track/track";
 import { BasicUserData } from "../user/profile";
 
 export interface CommentData {
@@ -8,7 +8,7 @@ export interface CommentData {
     isLiked: boolean;
     createdAt: number;
     commenter: BasicUserData | null;
-    music: BasicMusicData | null;
+    track: BasicTrackData | null;
 }
 
 export interface CommentsPage {

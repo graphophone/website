@@ -1,21 +1,21 @@
 "use client"
 
-import EditMusicForm from "@/components/music/editMusicForm";
-import { musicEndpoint } from "@/constants/api";
+import EditTrackForm from "@/components/track/editTrackForm";
+import { trackEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import { FullMusicData } from "@/types/music/music";
+import { FullTrackData } from "@/types/track/track";
 import { useParams, useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 
-function EditMusicPage() {
+function EditTrackPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [musicData, setMusicData] = useState<FullMusicData | null>(null);
+  const [trackData, setTrackData] = useState<FullTrackData | null>(null);
 
   useEffect(() => {
     if (userContext.isLoading) {
@@ -23,13 +23,13 @@ function EditMusicPage() {
     }
 
     (async () => {
-      const response = await userContext.protectedFetch(musicEndpoint(Number(id)), {
+      const response = await userContext.protectedFetch(trackEndpoint(Number(id)), {
         method: "GET",
       });
 
       if (isRequestError(response)) {
         toastContext.show({
-          title: "Music not found",
+          title: "Track not found",
           description: "Try again later",
           type: "error",
         });
@@ -37,16 +37,16 @@ function EditMusicPage() {
         return;
       }
 
-      const data: FullMusicData = await response.json();
+      const data: FullTrackData = await response.json();
       if (!data.uploader || userContext.user?.userId !== data.uploader.userId) {
-        router.push(`/music/${id}`);
+        router.push(`/tracks/${id}`);
         return;
       }
-      setMusicData(data);
+      setTrackData(data);
     })();
   }, [id, router, toastContext, userContext]);
 
-  if (!musicData) {
+  if (!trackData) {
     return (
       <div className="w-full h-full flex justify-center items-center">
         <Spinner className="size-32" />
@@ -56,9 +56,9 @@ function EditMusicPage() {
 
   return (
     <div className="w-full h-full flex justify-center items-center">
-      <EditMusicForm musicData={musicData} />
+      <EditTrackForm trackData={trackData} />
     </div>
   );
 }
 
-export default EditMusicPage;
+export default EditTrackPage;

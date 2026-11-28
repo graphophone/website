@@ -30,7 +30,7 @@ export function ListAction() {
 
       <DropdownMenuContent className="w-50 rounded-[6px]" align="end">
         <DropdownMenuGroup>
-          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/music`)}>
+          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/tracks`)}>
             <MusicNote weight="fill" />
             <span className="text-sm">Uploads</span>
           </ListActionItem>

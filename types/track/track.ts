@@ -1,7 +1,7 @@
 import { CategoryData } from "../category/category";
 import { BasicUserData } from "../user/profile";
 
-export interface BasicMusicData {
+export interface BasicTrackData {
     id: number;
     title: string;
     thumbnailUrl?: string;
@@ -13,17 +13,17 @@ export interface BasicMusicData {
     uploader: BasicUserData | null;
 }
 
-export interface FullMusicData extends BasicMusicData {
+export interface FullTrackData extends BasicTrackData {
     description?: string;
     categories: CategoryData[];
     createdAt: number;
 }
 
-export interface BasicMusicPage {
-    music: BasicMusicData[];
+export interface BasicTrackPage {
+    tracks: BasicTrackData[];
     totalPages: number;
 }
 
-export interface MusicLikeData {
+export interface TrackLikeData {
     isLiked: boolean;
 }

@@ -1,9 +1,9 @@
 import * as z from 'zod';
 
-export const uploadMusicSchema = z.object({
+export const uploadTrackSchema = z.object({
     title: z.string()
-        .min(3, "Music title must be at least 3 characters")
-        .max(64, "Music title must be at most  characters"),
+        .min(3, "Track title must be at least 3 characters")
+        .max(64, "Track title must be at most  characters"),
     description: z.string()
         .max(360, "Description must be at most 360 characters")
         .optional(),
@@ -38,12 +38,12 @@ export const uploadMusicSchema = z.object({
         ),
 });
 
-export type UploadMusicForm = z.infer<typeof uploadMusicSchema>;
+export type UploadTrackForm = z.infer<typeof uploadTrackSchema>;
 
-export const editMusicSchema = uploadMusicSchema.omit({
+export const editTrackSchema = uploadTrackSchema.omit({
     audio: true,
 }).extend({
     thumbnail: z.instanceof(File).optional(),
 });
 
-export type EditMusicForm = z.infer<typeof editMusicSchema>;
+export type EditTrackForm = z.infer<typeof editTrackSchema>;

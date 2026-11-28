@@ -1,38 +1,38 @@
 "use client";
 
 import type Hls from "hls.js";
-import { BasicMusicData } from "@/types/music/music";
+import { BasicTrackData } from "@/types/track/track";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ToastContext } from "./toastContext";
-import { requestMusicPlayEndpoint } from "@/constants/api";
+import { requestTrackPlayEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
 
 export interface IPlayerContext {
-  currentMusic: BasicMusicData | null;
+  currentTrack: BasicTrackData | null;
   isPlaying: boolean;
   currentTime: number;
   duration: number;
-  playMusic: (music: BasicMusicData) => Promise<void>;
-  pauseMusic: () => void;
-  resumeMusic: () => void;
+  playTrack: (track: BasicTrackData) => Promise<void>;
+  pauseTrack: () => void;
+  resumeTrack: () => void;
   togglePlay: () => void;
   seek: (seconds: number) => void;
-  playNextMusic: () => void;
-  playPreviousMusic: () => void;
+  playNextTrack: () => void;
+  playPreviousTrack: () => void;
 }
 
 export const PlayerContext = createContext<IPlayerContext>({
-  currentMusic: null,
+  currentTrack: null,
   isPlaying: false,
   currentTime: 0,
   duration: 0,
-  playMusic: () => {
+  playTrack: () => {
     throw new Error("Function not implemented.");
   },
-  pauseMusic: () => {
+  pauseTrack: () => {
     throw new Error("Function not implemented.");
   },
-  resumeMusic: () => {
+  resumeTrack: () => {
     throw new Error("Function not implemented.");
   },
   togglePlay: () => {
@@ -41,10 +41,10 @@ export const PlayerContext = createContext<IPlayerContext>({
   seek: () => {
     throw new Error("Function not implemented.");
   },
-  playNextMusic: () => {
+  playNextTrack: () => {
     throw new Error("Function not implemented.");
   },
-  playPreviousMusic: () => {
+  playPreviousTrack: () => {
     throw new Error("Function not implemented.");
   },
 });
@@ -58,7 +58,7 @@ export function PlayerContextProvider({
   const audioRef = useRef<HTMLAudioElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const loadIdRef = useRef(0);
-  const [currentMusic, setCurrentMusic] = useState<BasicMusicData | null>(null);
+  const [currentTrack, setCurrentTrack] = useState<BasicTrackData | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -110,13 +110,13 @@ export function PlayerContextProvider({
     };
   }, []);
 
-  const playMusic = async (music: BasicMusicData) => {
+  const playTrack = async (track: BasicTrackData) => {
     const loadId = ++loadIdRef.current;
     const isStale = () => loadId !== loadIdRef.current;
 
     destroyHls();
     setCurrentTime(0);
-    setDuration(music.durationSeconds ?? 0);
+    setDuration(track.durationSeconds ?? 0);
 
     const audioElement = audioRef.current;
     if (!audioElement) {
@@ -136,7 +136,7 @@ export function PlayerContextProvider({
       return;
     }
 
-    const res = await fetch(requestMusicPlayEndpoint(music.id), {
+    const res = await fetch(requestTrackPlayEndpoint(track.id), {
       method: "POST",
     });
     if (isStale()) {
@@ -145,7 +145,7 @@ export function PlayerContextProvider({
 
     if (isRequestError(res)) {
       toastContext.show({
-        title: "Failed to request music play",
+        title: "Failed to request track play",
         type: "error",
       });
       return;
@@ -191,14 +191,14 @@ export function PlayerContextProvider({
     hls.attachMedia(audioElement);
     hls.loadSource(`${process.env.NEXT_PUBLIC_EXTERNAL_ASSETS_URL}/${hlsId}`);
 
-    setCurrentMusic({ ...music });
+    setCurrentTrack({ ...track });
   };
 
-  const pauseMusic = () => {
+  const pauseTrack = () => {
     audioRef.current?.pause();
   };
 
-  const resumeMusic = () => {
+  const resumeTrack = () => {
     if (!hlsRef.current) {
       return;
     }
@@ -210,9 +210,9 @@ export function PlayerContextProvider({
 
   const togglePlay = () => {
     if (audioRef.current?.paused) {
-      resumeMusic();
+      resumeTrack();
     } else {
-      pauseMusic();
+      pauseTrack();
     }
   };
 
@@ -227,24 +227,24 @@ export function PlayerContextProvider({
     setCurrentTime(target);
   };
 
-  const playNextMusic = () => {};
+  const playNextTrack = () => {};
 
-  const playPreviousMusic = () => {};
+  const playPreviousTrack = () => {};
 
   return (
     <PlayerContext.Provider
       value={{
-        currentMusic,
+        currentTrack,
         isPlaying,
         currentTime,
         duration,
-        playMusic,
-        pauseMusic,
-        resumeMusic,
+        playTrack,
+        pauseTrack,
+        resumeTrack,
         togglePlay,
         seek,
-        playNextMusic,
-        playPreviousMusic,
+        playNextTrack,
+        playPreviousTrack,
       }}
     >
       {children}

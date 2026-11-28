@@ -43,7 +43,7 @@ function MobileMoreActions() {
                     </span>
                 </AccordionTrigger>
                 <AccordionContent className="flex flex-col gap-1 pb-0 pl-4">
-                    <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/music`)}>
+                    <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/tracks`)}>
                         <MusicNote size={20} weight="fill" />
                         Uploads
                     </MobileMenuButton>
