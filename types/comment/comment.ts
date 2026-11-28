@@ -1,29 +1,21 @@
-import { MusicEntry } from "../music/music";
-import { MyProfile } from "../user/profile";
+import { BasicMusicData } from "../music/music";
+import { BasicUserData } from "../user/profile";
 
-export interface CommentEntry {
+export interface CommentData {
     commentId: number;
     content: string;
-    likesCount: number;
+    likeCount: number;
     isLiked: boolean;
     createdAt: number;
+    commenter: BasicUserData | null;
+    music: BasicMusicData | null;
 }
 
-export interface MusicCommentEntry extends CommentEntry {
-    profile: MyProfile | null;
-}
-
-export interface MusicCommentsPage {
+export interface CommentsPage {
     totalPages: number;
-    comments: MusicCommentEntry[];
+    comments: CommentData[];
 }
 
-export interface UserCommentEntry extends CommentEntry {
-    // API currently returns only id and title here
-    music: MusicEntry | null;
-}
-
-export interface UserCommentsPage {
-    totalPages: number;
-    comments: UserCommentEntry[];
+export interface CommentLikeData {
+    isLiked: boolean;
 }

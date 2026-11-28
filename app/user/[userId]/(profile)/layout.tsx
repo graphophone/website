@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import UserProfileCard from "@/components/user/profileCard";
 import UserProfileSections from "@/components/user/profileSections";
 import { isRequestError } from "@/lib/error";
-import { UserProfile } from "@/types/user/profile";
+import { FullUserData } from "@/types/user/profile";
 import { notFound } from "next/navigation";
 import React from "react";
 
@@ -13,11 +13,11 @@ interface Props {
 
 async function UserProfileLayout(props: Props) {
   const { userId } = await props.params;
-  const res = await fetch(`${process.env.API_INTERNAL_URL}/user/${userId}`);
+  const res = await fetch(`${process.env.API_INTERNAL_URL}/users/${userId}`);
   if (isRequestError(res)) {
     notFound();
   }
-  const profile: UserProfile = await res.json();
+  const profile: FullUserData = await res.json();
   return (
     <Card className="w-full h-max py-0 gap-0 flex flex-col">
       <UserProfileCard profile={profile} />

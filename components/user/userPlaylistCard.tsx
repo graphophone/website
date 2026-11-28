@@ -1,12 +1,12 @@
 "use client";
 
-import type { PlaylistEntry } from "@/types/playlist/playlist";
+import type { BasicPlaylistData } from "@/types/playlist/playlist";
 import Image from "next/image";
 import Link from "next/link";
 import S3Image from "../s3Image";
 import UserChip from "./userChip";
 
-function UserPlaylistCard({ playlist }: { playlist: PlaylistEntry }) {
+function UserPlaylistCard({ playlist }: { playlist: BasicPlaylistData }) {
   return (
     <div className="w-full py-3 md:py-4">
       <div className="flex w-full min-w-0 items-start gap-3 md:gap-4">
@@ -14,9 +14,9 @@ function UserPlaylistCard({ playlist }: { playlist: PlaylistEntry }) {
           href={`/playlist/${playlist.id}`}
           className="relative size-20 shrink-0 overflow-clip rounded-[6px] md:size-36"
         >
-          {playlist.thumbnailId ? (
+          {playlist.thumbnailUrl ? (
             <S3Image
-              src={playlist.thumbnailId}
+              src={playlist.thumbnailUrl}
               alt="playlist thumbnail"
               fill={true}
               style={{ objectFit: "cover" }}

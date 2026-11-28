@@ -3,7 +3,7 @@
 import { userFollowersEndpoint, userFollowingsEndpoint } from "@/constants/api";
 import { UserContext, type IUserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { BasicProfile, FollowsPage, MyProfile } from "@/types/user/profile";
+import type { BasicUserData, FollowData, FollowsPage } from "@/types/user/profile";
 import { useContext, useEffect, useRef, useState } from "react";
 import UserCard from "./userCard";
 import { Card } from "../ui/card";
@@ -43,9 +43,9 @@ async function fetchFollowsPage(
   return await response.json() as FollowsPage;
 }
 
-function UserFollows({ profile, type }: { profile: MyProfile; type: FollowsType }) {
+function UserFollows({ profile, type }: { profile: BasicUserData; type: FollowsType }) {
   const userContext = useContext(UserContext);
-  const [profiles, setProfiles] = useState<BasicProfile[]>([]);
+  const [follows, setFollows] = useState<FollowData[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,7 +58,7 @@ function UserFollows({ profile, type }: { profile: MyProfile; type: FollowsType 
     (async () => {
       try {
         const data = await fetchFollowsPage(userContext, type, profile.userId, 1);
-        setProfiles(data.profiles);
+        setFollows(data.follows);
         setTotalPages(data.totalPages);
         setPageNumber(1);
       } catch {
@@ -84,7 +84,7 @@ function UserFollows({ profile, type }: { profile: MyProfile; type: FollowsType 
         setIsLoadingNextPage(true);
         try {
           const data = await fetchFollowsPage(userContext, type, profile.userId, pageNumber + 1);
-          setProfiles(currentProfiles => [...currentProfiles, ...data.profiles]);
+          setFollows(currentFollows => [...currentFollows, ...data.follows]);
           setTotalPages(data.totalPages);
           setPageNumber(currentPage => currentPage + 1);
           setError(null);
@@ -112,13 +112,13 @@ function UserFollows({ profile, type }: { profile: MyProfile; type: FollowsType 
         <div className="flex w-full justify-center"><Spinner className="size-16" /></div> :
         <>
           {error && <p className="text-sm text-destructive">{error}</p>}
-          {profiles.length === 0 && !error ? (
+          {follows.length === 0 && !error ? (
             <p>{texts.empty(profile.username)}</p>
           ) : (
             <>
               <div className="flex flex-col divide-y">
-                {profiles.map(item => (
-                  <UserCard key={item.userId} profile={item} />
+                {follows.map(item => (
+                  <UserCard key={item.user.userId} follow={item} />
                 ))}
               </div>
               <div ref={endOfListRef} className="flex min-h-8 w-full justify-center">

@@ -1,12 +1,12 @@
 "use client"
 
-import { editProfileEndpoint, notifyUploadAvatarEndpoint, notifyUploadBannerEndpoint, removeAvatarEndpoint, removeBannerEndpoint, requestUploadAvatarEndpoint, requestUploadBannerEndpoint } from "@/constants/api";
+import { notifyUploadAvatarEndpoint, notifyUploadBannerEndpoint, removeAvatarEndpoint, removeBannerEndpoint, requestUploadAvatarEndpoint, requestUploadBannerEndpoint, updateMeEndpoint } from "@/constants/api";
 import { AssetContext } from "@/context/assetContext";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import { EditProfileForm, editProfileSchema } from "@/types/settings/forms";
-import { SettingsProfile } from "@/types/user/profile";
+import { FullUserData } from "@/types/user/profile";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useContext, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -17,7 +17,7 @@ import EditProfileImageForm from "./editImageForm";
 import EditProfileInformationForm from "./editProfileInformationForm";
 
 interface Props {
-  fullProfile: SettingsProfile,
+  fullProfile: FullUserData,
 }
 
 function EditProfileForms({ fullProfile }: Props) {
@@ -36,7 +36,7 @@ function EditProfileForms({ fullProfile }: Props) {
     resolver: zodResolver(editProfileSchema),
     defaultValues: {
       username: fullProfile.username,
-      email: fullProfile.email,
+      email: fullProfile.email ?? "",
       firstName: fullProfile.firstName ?? "",
       lastName: fullProfile.lastName ?? "",
       bio: fullProfile.bio ?? "",
@@ -83,7 +83,7 @@ function EditProfileForms({ fullProfile }: Props) {
 
   const handleSubmit = async (data: EditProfileForm) => {
     setIsLoading(true);
-    const profileRequest = userContext.protectedFetch(editProfileEndpoint, {
+    const profileRequest = userContext.protectedFetch(updateMeEndpoint, {
       method: "PUT",
       body: JSON.stringify(data),
       headers: {

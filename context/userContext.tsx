@@ -3,11 +3,11 @@
 import { loginEndpoint, logoutEndpoint, meEndpoint, refreshEndpoint, signUpEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
 import { LoginForm, SignUpForm } from "@/types/auth/forms";
-import { MyProfile } from "@/types/user/profile";
+import { BasicUserData } from "@/types/user/profile";
 import React, { createContext, useEffect, useState } from "react";
 
 export interface IUserContext {
-    user: MyProfile | null;
+    user: BasicUserData | null;
     isLoading: boolean;
     login: (data: LoginForm) => Promise<number>,
     signUp: (data: SignUpForm) => Promise<number>,
@@ -44,7 +44,7 @@ export const UserContext = createContext<IUserContext>({
 })
 
 export function UserContextProvider({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = useState<MyProfile | null>(null);
+    const [user, setUser] = useState<BasicUserData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -158,7 +158,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
         if (isRequestError(res)) {
             setUser(null);
         } else {
-            const user: MyProfile = await res.json();
+            const user: BasicUserData = await res.json();
             setUser(user);
         }
 

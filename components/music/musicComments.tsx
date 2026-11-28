@@ -1,11 +1,11 @@
 "use client";
 
-import { addCommentEndpoint, musicCommentsEndpoint } from "@/constants/api";
+import { createCommentEndpoint, musicCommentsEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext, type IUserContext } from "@/context/userContext";
-import { withToggledLike, withoutDuplicates } from "@/lib/comment";
+import { withLike, withoutDuplicates } from "@/lib/comment";
 import { isRequestError } from "@/lib/error";
-import type { MusicCommentEntry, MusicCommentsPage } from "@/types/comment/comment";
+import type { CommentData, CommentsPage } from "@/types/comment/comment";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import CommentCard from "./commentCard";
 import UserChip from "../user/userChip";
@@ -30,13 +30,13 @@ async function fetchCommentsPage(
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as MusicCommentsPage;
+  return await response.json() as CommentsPage;
 }
 
 function MusicComments({ musicId }: { musicId: number }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [comments, setComments] = useState<MusicCommentEntry[]>([]);
+  const [comments, setComments] = useState<CommentData[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -111,9 +111,9 @@ function MusicComments({ musicId }: { musicId: number }) {
       item.commentId === commentId ? { ...item, content } : item));
   };
 
-  const toggleCommentLike = (commentId: number) => {
+  const toggleCommentLike = (commentId: number, isLiked: boolean) => {
     setComments(currentComments => currentComments.map(item =>
-      item.commentId === commentId ? withToggledLike(item) : item));
+      item.commentId === commentId ? withLike(item, isLiked) : item));
   };
 
   const removeComment = async (commentId: number) => {
@@ -129,7 +129,7 @@ function MusicComments({ musicId }: { musicId: number }) {
     }
 
     setIsSubmittingComment(true);
-    const response = await userContext.protectedFetch(addCommentEndpoint, {
+    const response = await userContext.protectedFetch(createCommentEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ musicId: Number(musicId), content }),
@@ -178,13 +178,13 @@ function MusicComments({ musicId }: { musicId: number }) {
                   <CommentCard
                     key={item.commentId}
                     comment={item}
-                    header={item.profile ?
-                      <UserChip profile={item.profile} /> :
+                    header={item.commenter ?
+                      <UserChip profile={item.commenter} /> :
                       <span className="text-sm text-foreground/50">Failed to get user</span>
                     }
-                    isOwner={item.profile !== null && userContext.user?.userId === item.profile.userId}
+                    isOwner={item.commenter !== null && userContext.user?.userId === item.commenter.userId}
                     onUpdated={content => updateComment(item.commentId, content)}
-                    onLikeToggled={() => toggleCommentLike(item.commentId)}
+                    onLikeToggled={isLiked => toggleCommentLike(item.commentId, isLiked)}
                     onDeleted={() => removeComment(item.commentId)}
                   />
                 ))}

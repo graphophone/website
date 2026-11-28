@@ -1,11 +1,11 @@
 "use client";
 
-import { likeMusicEndpoint } from "@/constants/api";
+import { toggleMusicLikeEndpoint } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
-import type { MusicEntry } from "@/types/music/music";
+import type { BasicMusicData, MusicLikeData } from "@/types/music/music";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useContext, useState } from "react";
@@ -17,7 +17,7 @@ import MusicActionsRow from "./musicActionsRow";
 import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
 
 interface Props {
-  music: MusicEntry;
+  music: BasicMusicData;
   onDeleted: () => void;
   menuItems?: React.ReactNode;
 }
@@ -38,15 +38,11 @@ function MusicCard({ music, onDeleted, menuItems }: Props) {
       return;
     }
 
-    void playMusic({
-      ...musicData,
-      categories: [],
-      createdAt: 0,
-    });
+    void playMusic(musicData);
   };
 
   const handleLike = async () => {
-    const response = await userContext.protectedFetch(likeMusicEndpoint(musicData.id), {
+    const response = await userContext.protectedFetch(toggleMusicLikeEndpoint(musicData.id), {
       method: "PATCH",
     });
     if (isRequestError(response)) {
@@ -54,14 +50,12 @@ function MusicCard({ music, onDeleted, menuItems }: Props) {
       return;
     }
 
-    setMusicData(currentMusic => {
-      const isLiked = !currentMusic.isLiked;
-      return {
-        ...currentMusic,
-        isLiked,
-        likeCount: currentMusic.likeCount + (isLiked ? 1 : -1),
-      };
-    });
+    const { isLiked }: MusicLikeData = await response.json();
+    setMusicData(currentMusic => ({
+      ...currentMusic,
+      isLiked,
+      likeCount: currentMusic.likeCount + Number(isLiked) - Number(currentMusic.isLiked),
+    }));
   };
 
   return (
@@ -102,7 +96,7 @@ function MusicCard({ music, onDeleted, menuItems }: Props) {
             </MusicMenu>
           </div>
           {musicData.uploader ?
-            <UserChip profile={musicData.uploader} withFollowButton={true} /> :
+            <UserChip profile={musicData.uploader} /> :
             <span className="text-sm text-foreground/50">Failed to get user</span>
           }
         </div>

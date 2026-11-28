@@ -3,17 +3,17 @@
 import EditProfileForms from "@/components/settings/profile/editProfileForms";
 import SecuritySettings from "@/components/settings/security/securitySettings";
 import { Spinner } from "@/components/ui/spinner";
-import { myFullProfileEndpoint } from "@/constants/api";
+import { myFullUserEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext"
 import { isRequestError } from "@/lib/error";
-import { SettingsProfile } from "@/types/user/profile";
+import { FullUserData } from "@/types/user/profile";
 import { useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react"
 
 function ProfileSettingsPage() {
   const [isLoading, setIsLoading] = useState(true);
-  const [fullProfile, setFullProfile] = useState<SettingsProfile | null>(null);
+  const [fullProfile, setFullProfile] = useState<FullUserData | null>(null);
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const router = useRouter();
@@ -22,7 +22,7 @@ function ProfileSettingsPage() {
     setIsLoading(true);
     setFullProfile(null);
     (async () => {
-      const res = await userContext.protectedFetch(myFullProfileEndpoint, {
+      const res = await userContext.protectedFetch(myFullUserEndpoint, {
         method: "GET",
       });
     
@@ -35,7 +35,7 @@ function ProfileSettingsPage() {
         router.push(`/user/${userContext.user?.userId}`);
       }
 
-      const profileData: SettingsProfile = await res.json();
+      const profileData: FullUserData = await res.json();
       setFullProfile(profileData);
 
       setIsLoading(false);

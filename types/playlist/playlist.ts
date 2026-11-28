@@ -1,14 +1,18 @@
-import { MusicEntry } from "../music/music";
-import { BasicProfile } from "../user/profile";
+import { BasicMusicData } from "../music/music";
+import { BasicUserData } from "../user/profile";
 
-export interface PlaylistEntry {
+export interface BasicPlaylistData {
     id: number;
     name: string;
-    uploader: BasicProfile | null;
-    thumbnailId?: string;
+    uploader: BasicUserData | null;
+    thumbnailUrl?: string;
 }
 
-export interface PlaylistMusicEntry extends Omit<MusicEntry, "id"> {
-    playlistMusicId: number;
-    musicId: number;
+export interface PlaylistMusicPage {
+    music: BasicMusicData[];
+    lastId: number | null;
+}
+
+export interface PlaylistMembershipData {
+    isAdded: boolean;
 }

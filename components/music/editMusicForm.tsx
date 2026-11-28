@@ -1,6 +1,6 @@
 "use client"
 
-import { editMusicEndpoint, notifyUploadThumbnailEndpoint, removeThumbnailEndpoint, requestUploadThumbnailEndpoint } from "@/constants/api";
+import { notifyUploadThumbnailEndpoint, removeThumbnailEndpoint, requestUploadThumbnailEndpoint, updateMusicEndpoint } from "@/constants/api";
 import { AssetContext } from "@/context/assetContext";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
@@ -40,7 +40,7 @@ function EditMusicForm({ musicData }: { musicData: FullMusicData }) {
 
   const handleSubmit = async (data: EditMusicForm) => {
     setIsLoading(true);
-    const response = await userContext.protectedFetch(editMusicEndpoint(musicData.id), {
+    const response = await userContext.protectedFetch(updateMusicEndpoint(musicData.id), {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

@@ -2,8 +2,8 @@
 
 import { userPlaylistsEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
-import type { PlaylistEntry } from "@/types/playlist/playlist";
-import type { MyProfile } from "@/types/user/profile";
+import type { BasicPlaylistData } from "@/types/playlist/playlist";
+import type { BasicUserData } from "@/types/user/profile";
 import { useEffect, useRef, useState } from "react";
 import UserPlaylistCard from "./userPlaylistCard";
 import { Spinner } from "../ui/spinner";
@@ -20,11 +20,11 @@ async function fetchUserPlaylistsPage(userId: number, lastId?: number) {
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as PlaylistEntry[];
+  return await response.json() as BasicPlaylistData[];
 }
 
-function UserPlaylists({ profile }: { profile: MyProfile }) {
-  const [playlists, setPlaylists] = useState<PlaylistEntry[]>([]);
+function UserPlaylists({ profile }: { profile: BasicUserData }) {
+  const [playlists, setPlaylists] = useState<BasicPlaylistData[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);

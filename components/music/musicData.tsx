@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  likeMusicEndpoint,
+  toggleMusicLikeEndpoint,
   musicEndpoint,
 } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import { formatCreatedAt } from "@/lib/utils";
-import { FullMusicData } from "@/types/music/music";
+import { FullMusicData, MusicLikeData } from "@/types/music/music";
 import { useContext, useEffect, useState } from "react";
 import { Card, CardContent } from "../ui/card";
 import { ToastContext } from "@/context/toastContext";
@@ -68,7 +68,7 @@ function MusicData({ musicId }: { musicId: number }) {
   }, [musicId, router, toastContext, userContext]);
 
   const handleLike = async () => {
-    const response = await userContext.protectedFetch(likeMusicEndpoint(musicId), {
+    const response = await userContext.protectedFetch(toggleMusicLikeEndpoint(musicId), {
       method: "PATCH",
     });
     if (isRequestError(response)) {
@@ -79,16 +79,16 @@ function MusicData({ musicId }: { musicId: number }) {
       return;
     }
 
+    const { isLiked }: MusicLikeData = await response.json();
     setMusicData(currentMusicData => {
       if (!currentMusicData) {
         return currentMusicData;
       }
 
-      const isLiked = !currentMusicData.isLiked;
       return {
         ...currentMusicData,
         isLiked,
-        likeCount: currentMusicData.likeCount + (isLiked ? 1 : -1),
+        likeCount: currentMusicData.likeCount + Number(isLiked) - Number(currentMusicData.isLiked),
       };
     });
   };
@@ -147,7 +147,7 @@ function MusicData({ musicId }: { musicId: number }) {
               )}
             </div>
             {musicData.uploader ?
-              <UserChip profile={musicData.uploader} withFollowButton={true} /> :
+              <UserChip profile={musicData.uploader} /> :
               <span className="text-sm text-foreground/50">Failed to get user</span>
             }
           </div>

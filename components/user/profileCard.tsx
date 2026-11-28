@@ -1,7 +1,7 @@
 "use client"
 
 import { UserContext } from "@/context/userContext";
-import { FollowsCount, UserProfile } from "@/types/user/profile";
+import { FollowsCountData, FullUserData, UserFollowData } from "@/types/user/profile";
 import Image from "next/image";
 import { useContext, useEffect, useState } from "react";
 import { Button } from "../ui/button";
@@ -9,13 +9,13 @@ import Link from "next/link";
 import S3Image from "../s3Image";
 import { CaretDown, CaretUp } from "phosphor-react";
 import { formatCompactCount } from "@/lib/utils";
-import { followUserEndpoint, followsCountEndpoint } from "@/constants/api";
+import { followsCountEndpoint, toggleFollowEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
 import { Skeleton } from "../ui/skeleton";
 
 interface Props {
-  profile: UserProfile;
+  profile: FullUserData;
 }
 
 function UserProfileCard({ profile }: Props) {
@@ -23,7 +23,7 @@ function UserProfileCard({ profile }: Props) {
   const toastContext = useContext(ToastContext);
   const [isBannerExpanded, setIsBannerExpanded] = useState(false);
   const [isFollowed, setIsFollowed] = useState(false);
-  const [followsCount, setFollowsCount] = useState<FollowsCount | null>(null);
+  const [followsCount, setFollowsCount] = useState<FollowsCountData | null>(null);
   const [isFollowsCountLoading, setIsFollowsCountLoading] = useState(true);
   const isOwner = userContext.user?.userId === profile.userId;
 
@@ -42,7 +42,7 @@ function UserProfileCard({ profile }: Props) {
         setFollowsCount(null);
         setIsFollowed(false);
       } else {
-        const newFollowsCount: FollowsCount = await response.json();
+        const newFollowsCount: FollowsCountData = await response.json();
         setFollowsCount(newFollowsCount);
         setIsFollowed(newFollowsCount.isFollowed);
       }
@@ -53,7 +53,7 @@ function UserProfileCard({ profile }: Props) {
   }, [userContext.isLoading, userContext.user?.userId, profile.userId]);
 
   const handleFollow = async () => {
-    const response = await userContext.protectedFetch(followUserEndpoint(profile.userId), {
+    const response = await userContext.protectedFetch(toggleFollowEndpoint(profile.userId), {
       method: "PATCH",
     });
     if (isRequestError(response)) {
@@ -64,12 +64,12 @@ function UserProfileCard({ profile }: Props) {
       return;
     }
 
-    const newIsFollowed = !isFollowed;
+    const { isFollowed: newIsFollowed }: UserFollowData = await response.json();
     setIsFollowed(newIsFollowed);
     setFollowsCount(currentFollowsCount =>
       currentFollowsCount === null ? currentFollowsCount : {
         ...currentFollowsCount,
-        followersCount: currentFollowsCount.followersCount + (newIsFollowed ? 1 : -1),
+        followerCount: currentFollowsCount.followerCount + Number(newIsFollowed) - Number(isFollowed),
       }
     );
   };
@@ -147,11 +147,11 @@ function UserProfileCard({ profile }: Props) {
                 </span> :
                 <span className="truncate text-xs text-foreground/70">
                   <Link href={`/user/${profile.userId}/followers`} className="hover:brightness-75">
-                    {formatCompactCount(followsCount.followersCount)} followers
+                    {formatCompactCount(followsCount.followerCount)} followers
                   </Link>
                   {" • "}
                   <Link href={`/user/${profile.userId}/followings`} className="hover:brightness-75">
-                    {formatCompactCount(followsCount.followingsCount)} following
+                    {formatCompactCount(followsCount.followingCount)} following
                   </Link>
                 </span>
             }

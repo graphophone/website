@@ -1,10 +1,11 @@
 "use client";
 
-import { likeMusicEndpoint } from "@/constants/api";
+import { toggleMusicLikeEndpoint } from "@/constants/api";
 import { UserContext } from "@/context/userContext";
 import { PlayerContext } from "@/context/playerContext";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
+import type { MusicLikeData } from "@/types/music/music";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useState } from "react";
@@ -58,14 +59,15 @@ function AudioPlayer() {
   const isLiked = likedMusic?.id === currentMusic.id ? likedMusic.isLiked : currentMusic.isLiked;
 
   const handleLike = async () => {
-    const response = await userContext.protectedFetch(likeMusicEndpoint(currentMusic.id), {
+    const response = await userContext.protectedFetch(toggleMusicLikeEndpoint(currentMusic.id), {
       method: "PATCH",
     });
     if (isRequestError(response)) {
       toastContext.show({ title: "Failed to like music", type: "error" });
       return;
     }
-    setLikedMusic({ id: currentMusic.id, isLiked: !isLiked });
+    const { isLiked: newIsLiked }: MusicLikeData = await response.json();
+    setLikedMusic({ id: currentMusic.id, isLiked: newIsLiked });
   };
 
   return (

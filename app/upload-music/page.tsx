@@ -19,7 +19,7 @@ import { ToastContext } from '@/context/toastContext';
 import { useRouter } from 'next/navigation';
 import AudioUpload from '@/components/upload-music/audioUpload';
 import { AssetContext } from '@/context/assetContext';
-import { notifyUploadThumbnailEndpoint, notifyUploadMusicAudioEndpoint, removeThumbnailEndpoint, requestUploadThumbnailEndpoint, requestUploadMusicAudioEndpoint, uploadMusicEndpoint } from '@/constants/api';
+import { notifyUploadThumbnailEndpoint, notifyUploadMusicAudioEndpoint, removeThumbnailEndpoint, requestUploadThumbnailEndpoint, requestUploadMusicAudioEndpoint, createMusicEndpoint } from '@/constants/api';
 
 function UploadMusicInformationPage() {
   const router = useRouter();
@@ -106,7 +106,7 @@ function UploadMusicInformationPage() {
     }
     setIsLoading(true);
 
-    const uploadRes = await userContext.protectedFetch(uploadMusicEndpoint, {
+    const uploadRes = await userContext.protectedFetch(createMusicEndpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

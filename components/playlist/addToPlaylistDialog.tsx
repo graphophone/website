@@ -4,7 +4,7 @@ import { togglePlaylistMusicEndpoint, userPlaylistsEndpoint } from "@/constants/
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { PlaylistEntry } from "@/types/playlist/playlist";
+import type { BasicPlaylistData, PlaylistMembershipData } from "@/types/playlist/playlist";
 import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "phosphor-react";
@@ -30,7 +30,7 @@ async function fetchMyPlaylistsPage(userId: number, lastId?: number) {
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as PlaylistEntry[];
+  return await response.json() as BasicPlaylistData[];
 }
 
 interface Props {
@@ -42,7 +42,7 @@ interface Props {
 function AddToPlaylistDialog({ musicId, isOpen, onOpenChange }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [playlists, setPlaylists] = useState<PlaylistEntry[]>([]);
+  const [playlists, setPlaylists] = useState<BasicPlaylistData[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
@@ -113,10 +113,15 @@ function AddToPlaylistDialog({ musicId, isOpen, onOpenChange }: Props) {
       body: JSON.stringify({ musicId: Number(musicId) }),
     });
     setTogglingPlaylistId(null);
+    if (isRequestError(response)) {
+      toastContext.show({ title: "Failed to update playlist", type: "error" });
+      return;
+    }
+    const { isAdded }: PlaylistMembershipData = await response.json();
     // show whether the music is in each playlist once the backend returns it
     toastContext.show({
-      title: isRequestError(response) ? "Failed to update playlist" : "Playlist updated",
-      type: isRequestError(response) ? "error" : "success",
+      title: isAdded ? "Added to playlist" : "Removed from playlist",
+      type: "success",
     });
   };
 
@@ -154,9 +159,9 @@ function AddToPlaylistDialog({ musicId, isOpen, onOpenChange }: Props) {
                         onClick={() => handleToggle(item.id)}
                       >
                         <div className="relative size-10 shrink-0 overflow-clip rounded-[6px]">
-                          {item.thumbnailId ? (
+                          {item.thumbnailUrl ? (
                             <S3Image
-                              src={item.thumbnailId}
+                              src={item.thumbnailUrl}
                               alt="playlist thumbnail"
                               fill={true}
                               style={{ objectFit: "cover" }}

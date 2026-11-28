@@ -1,21 +1,15 @@
 "use client"
 
-import { useFollow } from "@/hooks/use-follow";
-import { formatCompactCount } from "@/lib/utils";
-import { BasicProfile } from '@/types/user/profile'
+import { BasicUserData } from '@/types/user/profile'
 import S3Image from '../s3Image'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Button } from "../ui/button";
 
 interface Props {
-  profile: BasicProfile;
-  withFollowButton?: boolean;
+  profile: BasicUserData;
 }
 
-function UserChip({ profile, withFollowButton = false }: Props) {
-  const { followsCount, isFollowed, canFollow, toggleFollow } = useFollow(profile);
-
+function UserChip({ profile }: Props) {
   return (
     <div className="w-fit flex items-center gap-2">
       <Link href={`/user/${profile.userId}`}>
@@ -35,33 +29,12 @@ function UserChip({ profile, withFollowButton = false }: Props) {
           }
         </div>
       </Link>
-      <div className="flex flex-col">
-        <Link
-          href={`/user/${profile.userId}`}
-          className="w-max hover:brightness-75"
-        >
-          {profile.username}
-        </Link>
-        { followsCount ?
-          <span className="text-xs text-foreground/70">
-            {formatCompactCount(followsCount.followersCount)} followers
-          </span> :
-          followsCount === null &&
-          <span className="text-xs text-foreground/50">
-            Failed to get follows count
-          </span>
-        }
-      </div>
-
-      {withFollowButton && canFollow && (
-        <Button
-          type="button"
-          className="hidden md:inline-flex cursor-pointer"
-          onClick={toggleFollow}
-        >
-          {isFollowed ? "Unfollow" : "Follow"}
-        </Button>
-      )}
+      <Link
+        href={`/user/${profile.userId}`}
+        className="w-max hover:brightness-75"
+      >
+        {profile.username}
+      </Link>
     </div>
   )
 }

@@ -3,8 +3,8 @@
 import { userMusicEndpoint } from "@/constants/api";
 import { UserContext, type IUserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { MusicDataPage, MusicEntry } from "@/types/music/music";
-import type { MyProfile } from "@/types/user/profile";
+import type { BasicMusicData, BasicMusicPage } from "@/types/music/music";
+import type { BasicUserData } from "@/types/user/profile";
 import { useContext, useEffect, useRef, useState } from "react";
 import MusicCard from "../music/musicCard";
 import { Spinner } from "../ui/spinner";
@@ -20,12 +20,12 @@ async function fetchUserMusicPage(
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as MusicDataPage;
+  return await response.json() as BasicMusicPage;
 }
 
-function UserMusic({ profile }: { profile: MyProfile }) {
+function UserMusic({ profile }: { profile: BasicUserData }) {
   const userContext = useContext(UserContext);
-  const [music, setMusic] = useState<MusicEntry[]>([]);
+  const [music, setMusic] = useState<BasicMusicData[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,7 +37,7 @@ function UserMusic({ profile }: { profile: MyProfile }) {
     (async () => {
       try {
         const data = await fetchUserMusicPage(userContext, profile.userId, 1);
-        setMusic(data.musicEntries);
+        setMusic(data.music);
         setTotalPages(data.totalPages);
       } catch {
         setError("Unable to load this user's music.");
@@ -62,7 +62,7 @@ function UserMusic({ profile }: { profile: MyProfile }) {
         setIsLoadingNextPage(true);
         try {
           const data = await fetchUserMusicPage(userContext, profile.userId, pageNumber + 1);
-          setMusic(currentMusic => [...currentMusic, ...data.musicEntries]);
+          setMusic(currentMusic => [...currentMusic, ...data.music]);
           setTotalPages(data.totalPages);
           setPageNumber(currentPage => currentPage + 1);
           setError(null);

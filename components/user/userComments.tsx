@@ -2,10 +2,10 @@
 
 import { userCommentsEndpoint } from "@/constants/api";
 import { UserContext, type IUserContext } from "@/context/userContext";
-import { withToggledLike, withoutDuplicates } from "@/lib/comment";
+import { withLike, withoutDuplicates } from "@/lib/comment";
 import { isRequestError } from "@/lib/error";
-import type { UserCommentEntry, UserCommentsPage } from "@/types/comment/comment";
-import type { MyProfile } from "@/types/user/profile";
+import type { CommentData, CommentsPage } from "@/types/comment/comment";
+import type { BasicUserData } from "@/types/user/profile";
 import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
 import CommentCard from "../music/commentCard";
@@ -27,12 +27,12 @@ async function fetchUserCommentsPage(
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as UserCommentsPage;
+  return await response.json() as CommentsPage;
 }
 
-function UserComments({ profile }: { profile: MyProfile }) {
+function UserComments({ profile }: { profile: BasicUserData }) {
   const userContext = useContext(UserContext);
-  const [comments, setComments] = useState<UserCommentEntry[]>([]);
+  const [comments, setComments] = useState<CommentData[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -106,9 +106,9 @@ function UserComments({ profile }: { profile: MyProfile }) {
       item.commentId === commentId ? { ...item, content } : item));
   };
 
-  const toggleCommentLike = (commentId: number) => {
+  const toggleCommentLike = (commentId: number, isLiked: boolean) => {
     setComments(currentComments => currentComments.map(item =>
-      item.commentId === commentId ? withToggledLike(item) : item));
+      item.commentId === commentId ? withLike(item, isLiked) : item));
   };
 
   const removeComment = async (commentId: number) => {
@@ -144,7 +144,7 @@ function UserComments({ profile }: { profile: MyProfile }) {
                 }
                 isOwner={isOwner}
                 onUpdated={content => updateComment(item.commentId, content)}
-                onLikeToggled={() => toggleCommentLike(item.commentId)}
+                onLikeToggled={isLiked => toggleCommentLike(item.commentId, isLiked)}
                 onDeleted={() => removeComment(item.commentId)}
               />
             ))}

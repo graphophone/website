@@ -2,14 +2,15 @@
 
 import { useFollow } from "@/hooks/use-follow";
 import { cn, formatCompactCount } from "@/lib/utils";
-import { BasicProfile } from "@/types/user/profile";
+import { FollowData } from "@/types/user/profile";
 import S3Image from "../s3Image";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "../ui/button";
 
-function UserCard({ profile }: { profile: BasicProfile }) {
-  const { followsCount, isFollowed, canFollow, toggleFollow } = useFollow(profile);
+function UserCard({ follow }: { follow: FollowData }) {
+  const { followsCount, isFollowed, canFollow, toggleFollow } = useFollow(follow);
+  const profile = follow.user;
 
   return (
     <div className="w-full py-3 md:py-4">
@@ -40,9 +41,9 @@ function UserCard({ profile }: { profile: BasicProfile }) {
           </Link>
           {followsCount ? (
             <span className="truncate text-sm text-foreground/50">
-              {formatCompactCount(followsCount.followersCount)} followers
+              {formatCompactCount(followsCount.followerCount)} followers
               {" • "}
-              {formatCompactCount(followsCount.followingsCount)} following
+              {formatCompactCount(followsCount.followingCount)} following
             </span>
           ) : followsCount === null && (
             <span className="truncate text-sm text-foreground/50">

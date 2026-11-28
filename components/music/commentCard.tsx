@@ -1,11 +1,11 @@
 "use client";
 
-import { commentEndpoint, likeCommentEndpoint } from "@/constants/api";
+import { commentEndpoint, toggleCommentLikeEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import { formatCompactCount, formatCreatedAt } from "@/lib/utils";
-import type { CommentEntry } from "@/types/comment/comment";
+import type { CommentData, CommentLikeData } from "@/types/comment/comment";
 import React, { useContext, useState } from "react";
 import { DotsThree, Heart, Pencil, Trash } from "phosphor-react";
 import { Button } from "../ui/button";
@@ -19,11 +19,11 @@ import { Textarea } from "../ui/textarea";
 import ConfirmDialog from "../confirmDialog";
 
 interface Props {
-  comment: CommentEntry;
+  comment: CommentData;
   header: React.ReactNode;
   isOwner: boolean;
   onUpdated: (content: string) => void;
-  onLikeToggled: () => void;
+  onLikeToggled: (isLiked: boolean) => void;
   onDeleted: () => void;
 }
 
@@ -73,7 +73,7 @@ function CommentCard({ comment, header, isOwner, onUpdated, onLikeToggled, onDel
   };
 
   const handleLike = async () => {
-    const response = await userContext.protectedFetch(likeCommentEndpoint(comment.commentId), {
+    const response = await userContext.protectedFetch(toggleCommentLikeEndpoint(comment.commentId), {
       method: "PATCH",
     });
 
@@ -85,7 +85,8 @@ function CommentCard({ comment, header, isOwner, onUpdated, onLikeToggled, onDel
       return;
     }
 
-    onLikeToggled();
+    const { isLiked }: CommentLikeData = await response.json();
+    onLikeToggled(isLiked);
   };
 
   const handleDelete = async () => {
@@ -124,7 +125,7 @@ function CommentCard({ comment, header, isOwner, onUpdated, onLikeToggled, onDel
               className={comment.isLiked ? "fill-red-500 text-red-500" : undefined}
               weight={comment.isLiked ? "fill" : "regular"}
             />
-            {formatCompactCount(comment.likesCount)}
+            {formatCompactCount(comment.likeCount)}
           </Button>
           {isOwner && (
             <DropdownMenu>

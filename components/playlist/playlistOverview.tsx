@@ -4,7 +4,7 @@ import { playlistEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { PlaylistEntry } from "@/types/playlist/playlist";
+import type { BasicPlaylistData } from "@/types/playlist/playlist";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
@@ -19,7 +19,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const router = useRouter();
-  const [playlist, setPlaylist] = useState<PlaylistEntry | null>(null);
+  const [playlist, setPlaylist] = useState<BasicPlaylistData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const isOwner = !!playlist?.uploader && userContext.user?.userId === playlist.uploader.userId;
 
@@ -41,7 +41,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
         return;
       }
 
-      const data: PlaylistEntry = await res.json();
+      const data: BasicPlaylistData = await res.json();
       setPlaylist(data);
       setIsLoading(false);
     })();
@@ -64,9 +64,9 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
       <CardContent className="w-full h-full flex flex-col gap-4.5">
         <div className="flex w-full min-w-0 items-start gap-3 md:gap-4.5">
           <div className="relative size-24 shrink-0 overflow-clip rounded-[6px] md:size-48">
-            {playlist.thumbnailId ?
+            {playlist.thumbnailUrl ?
               <S3Image
-                src={playlist.thumbnailId}
+                src={playlist.thumbnailUrl}
                 alt="playlist thumbnail"
                 style={{ objectFit: "cover" }}
                 fill={true}
@@ -94,7 +94,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
               )}
             </div>
             {playlist.uploader ?
-              <UserChip profile={playlist.uploader} withFollowButton={true} /> :
+              <UserChip profile={playlist.uploader} /> :
               <span className="text-sm text-foreground/50">Failed to get user</span>
             }
           </div>

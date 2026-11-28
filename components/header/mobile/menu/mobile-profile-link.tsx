@@ -2,10 +2,10 @@
 
 import Image from "next/image"
 import S3Image from "@/components/s3Image"
-import { MyProfile } from "@/types/user/profile"
+import { BasicUserData } from "@/types/user/profile"
 import MobileMenuLink from "./mobile-menu-link"
 
-function MobileProfileLink({ user }: { user: MyProfile }) {
+function MobileProfileLink({ user }: { user: BasicUserData }) {
     return (
         <MobileMenuLink href={`/user/${user.userId}`}>
             <div className="relative size-8 shrink-0 overflow-clip rounded-[6px]">

@@ -1,33 +1,35 @@
-export interface MyProfile {
+export interface BasicUserData {
     userId: number;
     username: string;
     avatarUrl: string | null;
 }
 
-export interface BasicProfile extends MyProfile {
-    followsCount?: FollowsCount | null;
-}
-
-export interface UserProfile extends MyProfile {
+export interface FullUserData extends BasicUserData {
     bannerUrl: string | null;
     firstName: string | null;
     lastName: string | null;
     bio: string | null;
     country: string | null;
     city: string | null;
+    email: string | null;
 }
 
-export interface FollowsCount {
-    followersCount: number;
-    followingsCount: number;
+export interface FollowsCountData {
+    followerCount: number;
+    followingCount: number;
     isFollowed: boolean;
+}
+
+export interface UserFollowData {
+    isFollowed: boolean;
+}
+
+export interface FollowData {
+    user: BasicUserData;
+    followsCount: FollowsCountData | null;
 }
 
 export interface FollowsPage {
     totalPages: number;
-    profiles: BasicProfile[];
-}
-
-export interface SettingsProfile extends UserProfile {
-    email: string;
+    follows: FollowData[];
 }

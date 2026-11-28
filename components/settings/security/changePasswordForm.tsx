@@ -1,6 +1,6 @@
 "use client"
 
-import { changePasswordEndpoint } from "@/constants/api"
+import { updatePasswordEndpoint } from "@/constants/api"
 import { ToastContext } from "@/context/toastContext"
 import { UserContext } from "@/context/userContext"
 import { isRequestError } from "@/lib/error"
@@ -31,8 +31,8 @@ function ChangePasswordForm() {
 
   const handleSubmit = async (data: ChangePasswordFormData) => {
     setIsLoading(true)
-    const response = await userContext.protectedFetch(changePasswordEndpoint, {
-      method: "PATCH",
+    const response = await userContext.protectedFetch(updatePasswordEndpoint, {
+      method: "PUT",
       body: JSON.stringify({
         oldPassword: data.currentPassword,
         newPassword: data.newPassword,

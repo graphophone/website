@@ -4,7 +4,8 @@ import { playlistMusicEndpoint, togglePlaylistMusicEndpoint } from "@/constants/
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { PlaylistMusicEntry } from "@/types/playlist/playlist";
+import type { BasicMusicData } from "@/types/music/music";
+import type { PlaylistMusicPage } from "@/types/playlist/playlist";
 import { useContext, useEffect, useRef, useState } from "react";
 import { MinusCircle } from "phosphor-react";
 import MusicCard from "../music/musicCard";
@@ -24,13 +25,14 @@ async function fetchPlaylistMusicPage(playlistId: number, lastId?: number) {
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as PlaylistMusicEntry[];
+  return await response.json() as PlaylistMusicPage;
 }
 
 function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: boolean }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [music, setMusic] = useState<PlaylistMusicEntry[]>([]);
+  const [music, setMusic] = useState<BasicMusicData[]>([]);
+  const [lastId, setLastId] = useState<number | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
@@ -41,8 +43,9 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
     (async () => {
       try {
         const data = await fetchPlaylistMusicPage(playlistId);
-        setMusic(data);
-        setHasMore(data.length > 0);
+        setMusic(data.music);
+        setLastId(data.lastId);
+        setHasMore(data.music.length > 0);
       } catch {
         setError(musicTexts.loadError);
       } finally {
@@ -65,9 +68,10 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
       (async () => {
         setIsLoadingNextPage(true);
         try {
-          const data = await fetchPlaylistMusicPage(playlistId, music.at(-1)?.playlistMusicId);
-          setMusic(currentMusic => [...currentMusic, ...data]);
-          setHasMore(data.length > 0);
+          const data = await fetchPlaylistMusicPage(playlistId, lastId ?? undefined);
+          setMusic(currentMusic => [...currentMusic, ...data.music]);
+          setLastId(data.lastId);
+          setHasMore(data.music.length > 0);
           setError(null);
         } catch {
           setError(musicTexts.loadMoreError);
@@ -78,24 +82,24 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
     });
     observer.observe(endOfList);
     return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, hasMore, music, playlistId]);
+  }, [isLoading, isLoadingNextPage, hasMore, lastId, playlistId]);
 
-  const removeMusic = (playlistMusicId: number) => {
-    setMusic(currentMusic => currentMusic.filter(item => item.playlistMusicId !== playlistMusicId));
+  const removeMusic = (musicId: number) => {
+    setMusic(currentMusic => currentMusic.filter(item => item.id !== musicId));
   };
 
-  const handleRemoveFromPlaylist = async (item: PlaylistMusicEntry) => {
+  const handleRemoveFromPlaylist = async (item: BasicMusicData) => {
     const response = await userContext.protectedFetch(togglePlaylistMusicEndpoint(playlistId), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ musicId: item.musicId }),
+      body: JSON.stringify({ musicId: item.id }),
     });
     toastContext.show({
       title: isRequestError(response) ? "Failed to remove from playlist" : "Removed from playlist",
       type: isRequestError(response) ? "error" : "success",
     });
     if (!isRequestError(response)) {
-      removeMusic(item.playlistMusicId);
+      removeMusic(item.id);
     }
   };
 
@@ -113,9 +117,9 @@ function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: b
           <div className="flex flex-col divide-y">
             {music.map(item => (
               <MusicCard
-                key={item.playlistMusicId}
-                music={{ ...item, id: item.musicId }}
-                onDeleted={() => removeMusic(item.playlistMusicId)}
+                key={item.id}
+                music={item}
+                onDeleted={() => removeMusic(item.id)}
                 menuItems={isOwner && (
                   <DropdownMenuItem variant="destructive" onClick={() => handleRemoveFromPlaylist(item)}>
                     <MinusCircle />

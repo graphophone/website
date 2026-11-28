@@ -1,18 +1,18 @@
 "use client";
 
 import type Hls from "hls.js";
-import { FullMusicData } from "@/types/music/music";
+import { BasicMusicData } from "@/types/music/music";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ToastContext } from "./toastContext";
 import { requestMusicPlayEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
 
 export interface IPlayerContext {
-  currentMusic: FullMusicData | null;
+  currentMusic: BasicMusicData | null;
   isPlaying: boolean;
   currentTime: number;
   duration: number;
-  playMusic: (music: FullMusicData) => Promise<void>;
+  playMusic: (music: BasicMusicData) => Promise<void>;
   pauseMusic: () => void;
   resumeMusic: () => void;
   togglePlay: () => void;
@@ -58,7 +58,7 @@ export function PlayerContextProvider({
   const audioRef = useRef<HTMLAudioElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const loadIdRef = useRef(0);
-  const [currentMusic, setCurrentMusic] = useState<FullMusicData | null>(null);
+  const [currentMusic, setCurrentMusic] = useState<BasicMusicData | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -110,7 +110,7 @@ export function PlayerContextProvider({
     };
   }, []);
 
-  const playMusic = async (music: FullMusicData) => {
+  const playMusic = async (music: BasicMusicData) => {
     const loadId = ++loadIdRef.current;
     const isStale = () => loadId !== loadIdRef.current;
 
@@ -137,7 +137,7 @@ export function PlayerContextProvider({
     }
 
     const res = await fetch(requestMusicPlayEndpoint(music.id), {
-      method: "PATCH",
+      method: "POST",
     });
     if (isStale()) {
       return;
