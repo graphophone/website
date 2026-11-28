@@ -16,7 +16,7 @@ export interface FullMusicData {
     createdAt: number,
 }
 
-export interface MusicData {
+export interface MusicEntry {
     id: number;
     title: string;
     thumbnailUrl?: string;
@@ -25,9 +25,10 @@ export interface MusicData {
     likeCount: number;
     uploadStatus: string;
     isLiked: boolean;
+    uploader: BasicProfile | null;
 }
 
 export interface MusicDataPage {
-    musicEntries: MusicData[];
+    musicEntries: MusicEntry[];
     totalPages: number;
 }

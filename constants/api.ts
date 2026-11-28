@@ -62,3 +62,6 @@ const playlistsBase = '/api/playlists';
 export const createPlaylistEndpoint = `${playlistsBase}/create`;
 export const userPlaylistsEndpoint = (userId: number, lastId?: number) =>
         `${playlistsBase}/user-playlists/${userId}${lastId === undefined ? '' : `?lastId=${lastId}`}`;
+export const playlistEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}`;
+export const playlistMusicEndpoint = (playlistId: number, lastId?: number) =>
+        `${playlistsBase}/${playlistId}/music${lastId === undefined ? '' : `?lastId=${lastId}`}`;

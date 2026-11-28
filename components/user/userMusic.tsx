@@ -3,10 +3,10 @@
 import { userMusicEndpoint } from "@/constants/api";
 import { UserContext, type IUserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { MusicData, MusicDataPage } from "@/types/music/music";
+import type { MusicDataPage, MusicEntry } from "@/types/music/music";
 import type { MyProfile } from "@/types/user/profile";
 import { useContext, useEffect, useRef, useState } from "react";
-import UserMusicCard from "./userMusicCard";
+import MusicCard from "../music/musicCard";
 import { Spinner } from "../ui/spinner";
 
 async function fetchUserMusicPage(
@@ -25,7 +25,7 @@ async function fetchUserMusicPage(
 
 function UserMusic({ profile }: { profile: MyProfile }) {
   const userContext = useContext(UserContext);
-  const [music, setMusic] = useState<MusicData[]>([]);
+  const [music, setMusic] = useState<MusicEntry[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -77,6 +77,10 @@ function UserMusic({ profile }: { profile: MyProfile }) {
     return () => observer.disconnect();
   }, [isLoading, isLoadingNextPage, pageNumber, totalPages, userContext, profile.userId]);
 
+  const removeMusic = (musicId: number) => {
+    setMusic(currentMusic => currentMusic.filter(item => item.id !== musicId));
+  };
+
   if (isLoading) {
     return <div className="flex w-full justify-center"><Spinner className="size-16" /></div>;
   }
@@ -89,7 +93,9 @@ function UserMusic({ profile }: { profile: MyProfile }) {
       ) : (
         <>
           <div className="flex flex-col divide-y">
-            {music.map(item => <UserMusicCard key={item.id} music={item} profile={profile} />)}
+            {music.map(item => (
+              <MusicCard key={item.id} music={item} onDeleted={() => removeMusic(item.id)} />
+            ))}
           </div>
           <div ref={endOfListRef} className="flex min-h-8 w-full justify-center">
             {isLoadingNextPage && <Spinner className="size-8" />}

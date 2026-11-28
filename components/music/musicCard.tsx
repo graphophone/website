@@ -8,26 +8,29 @@ import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
-import type { MusicData } from "@/types/music/music";
-import type { BasicProfile } from "@/types/user/profile";
+import type { MusicEntry } from "@/types/music/music";
 import Image from "next/image";
 import Link from "next/link";
-import { useContext, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useContext, useState } from "react";
 import { Badge } from "../ui/badge";
 import S3Image from "../s3Image";
-import UserChip from "./userChip";
-import MusicMenu from "../music/musicMenu";
-import MusicActionsRow from "../music/musicActionsRow";
+import UserChip from "../user/userChip";
+import MusicMenu from "./musicMenu";
+import MusicActionsRow from "./musicActionsRow";
 
-function UserMusicCard({ music, profile }: { music: MusicData; profile: BasicProfile }) {
+interface Props {
+  music: MusicEntry;
+  onDeleted: () => void;
+  menuItems?: React.ReactNode;
+}
+
+function MusicCard({ music, onDeleted, menuItems }: Props) {
   const userContext = useContext(UserContext);
   const { currentMusic, isPlaying, playMusic, togglePlay } = useContext(PlayerContext);
   const toastContext = useContext(ToastContext);
-  const router = useRouter();
   const [musicData, setMusicData] = useState(music);
   const isUploaded = musicData.uploadStatus === "uploaded";
-  const isOwner = userContext.user?.userId === profile.userId;
+  const isOwner = !!musicData.uploader && userContext.user?.userId === musicData.uploader.userId;
   const isCurrent = currentMusic?.id === musicData.id;
 
   const handlePlay = () => {
@@ -38,7 +41,6 @@ function UserMusicCard({ music, profile }: { music: MusicData; profile: BasicPro
 
     void playMusic({
       ...musicData,
-      uploader: profile,
       categories: [],
       createdAt: 0,
     });
@@ -105,10 +107,15 @@ function UserMusicCard({ music, profile }: { music: MusicData; profile: BasicPro
               musicId={musicData.id}
               isOwner={isOwner}
               isUploaded={isUploaded}
-              onDeleted={() => router.refresh()}
-            />
+              onDeleted={onDeleted}
+            >
+              {menuItems}
+            </MusicMenu>
           </div>
-          <UserChip profile={profile} withFollowButton={true} />
+          {musicData.uploader ?
+            <UserChip profile={musicData.uploader} withFollowButton={true} /> :
+            <span className="text-sm text-foreground/50">Failed to get user</span>
+          }
         </div>
 
         {isUploaded && (
@@ -129,4 +136,4 @@ function UserMusicCard({ music, profile }: { music: MusicData; profile: BasicPro
   );
 }
 
-export default UserMusicCard;
+export default MusicCard;

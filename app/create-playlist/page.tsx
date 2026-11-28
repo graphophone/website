@@ -60,11 +60,12 @@ function CreatePlaylistPage() {
       return;
     }
 
+    const playlistId: number = await response.json();
     toastContext.show({
       title: "Playlist created",
       type: "success",
     });
-    router.push(`/user/${userContext.user?.userId}/playlists`);
+    router.push(`/playlist/${playlistId}`);
   };
 
   return (

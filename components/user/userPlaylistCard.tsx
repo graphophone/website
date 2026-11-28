@@ -1,12 +1,12 @@
 "use client";
 
-import type { PlaylistData } from "@/types/playlist/playlist";
+import type { PlaylistEntry } from "@/types/playlist/playlist";
 import Image from "next/image";
 import Link from "next/link";
 import S3Image from "../s3Image";
 import UserChip from "./userChip";
 
-function UserPlaylistCard({ playlist }: { playlist: PlaylistData }) {
+function UserPlaylistCard({ playlist }: { playlist: PlaylistEntry }) {
   return (
     <div className="w-full py-3 md:py-4">
       <div className="flex w-full min-w-0 items-start gap-3 md:gap-4">

@@ -5,7 +5,7 @@ import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import { useRouter } from "next/navigation";
-import { useContext, useState } from "react";
+import React, { useContext, useState } from "react";
 import { DotsThree, Flag, Pencil, Trash } from "phosphor-react";
 import { Button } from "../ui/button";
 import {
@@ -21,9 +21,10 @@ interface Props {
   isOwner: boolean;
   isUploaded: boolean;
   onDeleted: () => void;
+  children?: React.ReactNode;
 }
 
-function MusicMenu({ musicId, isOwner, isUploaded, onDeleted }: Props) {
+function MusicMenu({ musicId, isOwner, isUploaded, onDeleted, children }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const router = useRouter();
@@ -76,6 +77,7 @@ function MusicMenu({ musicId, isOwner, isUploaded, onDeleted }: Props) {
               Report this track
             </DropdownMenuItem>
           )}
+          {children}
         </DropdownMenuContent>
       </DropdownMenu>
       <ConfirmDialog

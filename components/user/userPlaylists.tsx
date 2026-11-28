@@ -1,11 +1,10 @@
 "use client";
 
 import { userPlaylistsEndpoint } from "@/constants/api";
-import { UserContext, type IUserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { PlaylistData } from "@/types/playlist/playlist";
+import type { PlaylistEntry } from "@/types/playlist/playlist";
 import type { MyProfile } from "@/types/user/profile";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import UserPlaylistCard from "./userPlaylistCard";
 import { Spinner } from "../ui/spinner";
 
@@ -14,23 +13,18 @@ const playlistsTexts = {
   loadMoreError: "Unable to load more playlists.",
 };
 
-async function fetchUserPlaylistsPage(
-  userContext: IUserContext,
-  userId: number,
-  lastId?: number,
-) {
-  const response = await userContext.protectedFetch(userPlaylistsEndpoint(userId, lastId), {
+async function fetchUserPlaylistsPage(userId: number, lastId?: number) {
+  const response = await fetch(userPlaylistsEndpoint(userId, lastId), {
     method: "GET",
   });
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as PlaylistData[];
+  return await response.json() as PlaylistEntry[];
 }
 
 function UserPlaylists({ profile }: { profile: MyProfile }) {
-  const userContext = useContext(UserContext);
-  const [playlists, setPlaylists] = useState<PlaylistData[]>([]);
+  const [playlists, setPlaylists] = useState<PlaylistEntry[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
@@ -40,7 +34,7 @@ function UserPlaylists({ profile }: { profile: MyProfile }) {
   useEffect(() => {
     (async () => {
       try {
-        const data = await fetchUserPlaylistsPage(userContext, profile.userId);
+        const data = await fetchUserPlaylistsPage(profile.userId);
         setPlaylists(data);
         setHasMore(data.length > 0);
       } catch {
@@ -49,7 +43,7 @@ function UserPlaylists({ profile }: { profile: MyProfile }) {
         setIsLoading(false);
       }
     })();
-  }, [userContext, profile.userId]);
+  }, [profile.userId]);
 
   useEffect(() => {
     const endOfList = endOfListRef.current;
@@ -65,7 +59,7 @@ function UserPlaylists({ profile }: { profile: MyProfile }) {
       (async () => {
         setIsLoadingNextPage(true);
         try {
-          const data = await fetchUserPlaylistsPage(userContext, profile.userId, playlists.at(-1)?.id);
+          const data = await fetchUserPlaylistsPage(profile.userId, playlists.at(-1)?.id);
           setPlaylists(currentPlaylists => [...currentPlaylists, ...data]);
           setHasMore(data.length > 0);
           setError(null);
@@ -78,7 +72,7 @@ function UserPlaylists({ profile }: { profile: MyProfile }) {
     });
     observer.observe(endOfList);
     return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, hasMore, playlists, userContext, profile.userId]);
+  }, [isLoading, isLoadingNextPage, hasMore, playlists, profile.userId]);
 
   if (isLoading) {
     return <div className="flex w-full justify-center"><Spinner className="size-16" /></div>;

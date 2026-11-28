@@ -78,7 +78,6 @@ function EditProfileForms({ fullProfile }: Props) {
     const error = await assetContext.uploadAsset(endpoints, asset);
     return {
       success: error === null || error === "remove_success",
-      error,
     };
   };
 
@@ -92,11 +91,6 @@ function EditProfileForms({ fullProfile }: Props) {
       },
     }).then(response => ({
       success: !isRequestError(response),
-      error: response.status === 409
-        ? "Credentials are already used"
-        : isRequestError(response)
-          ? "Failed to save profile information"
-          : null,
     }));
 
     const requests = [
@@ -118,14 +112,12 @@ function EditProfileForms({ fullProfile }: Props) {
     ];
     const results = await Promise.all(requests);
     const successful = results.some(result => result.success);
-    const errors = results
-      .filter(result => !result.success && result.error)
-      .map(result => result.error);
+    const failed = results.some(result => !result.success);
 
-    if (errors.length > 0) {
+    if (failed) {
       toastContext.show({
         title: "Some profile changes failed",
-        description: errors.join(". "),
+        description: "Try again later",
         type: "error",
       });
     }
