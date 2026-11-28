@@ -1,10 +1,14 @@
 "use client";
 
-import { playlistMusicEndpoint } from "@/constants/api";
+import { playlistMusicEndpoint, togglePlaylistMusicEndpoint } from "@/constants/api";
+import { ToastContext } from "@/context/toastContext";
+import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import type { PlaylistMusicEntry } from "@/types/playlist/playlist";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { MinusCircle } from "phosphor-react";
 import MusicCard from "../music/musicCard";
+import { DropdownMenuItem } from "../ui/dropdown-menu";
 import { Spinner } from "../ui/spinner";
 
 const musicTexts = {
@@ -23,7 +27,9 @@ async function fetchPlaylistMusicPage(playlistId: number, lastId?: number) {
   return await response.json() as PlaylistMusicEntry[];
 }
 
-function PlaylistMusic({ playlistId }: { playlistId: number }) {
+function PlaylistMusic({ playlistId, isOwner }: { playlistId: number; isOwner: boolean }) {
+  const userContext = useContext(UserContext);
+  const toastContext = useContext(ToastContext);
   const [music, setMusic] = useState<PlaylistMusicEntry[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -78,6 +84,21 @@ function PlaylistMusic({ playlistId }: { playlistId: number }) {
     setMusic(currentMusic => currentMusic.filter(item => item.playlistMusicId !== playlistMusicId));
   };
 
+  const handleRemoveFromPlaylist = async (item: PlaylistMusicEntry) => {
+    const response = await userContext.protectedFetch(togglePlaylistMusicEndpoint(playlistId), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ musicId: item.musicId }),
+    });
+    toastContext.show({
+      title: isRequestError(response) ? "Failed to remove from playlist" : "Removed from playlist",
+      type: isRequestError(response) ? "error" : "success",
+    });
+    if (!isRequestError(response)) {
+      removeMusic(item.playlistMusicId);
+    }
+  };
+
   if (isLoading) {
     return <div className="flex w-full justify-center"><Spinner className="size-8" /></div>;
   }
@@ -95,6 +116,12 @@ function PlaylistMusic({ playlistId }: { playlistId: number }) {
                 key={item.playlistMusicId}
                 music={{ ...item, id: item.musicId }}
                 onDeleted={() => removeMusic(item.playlistMusicId)}
+                menuItems={isOwner && (
+                  <DropdownMenuItem variant="destructive" onClick={() => handleRemoveFromPlaylist(item)}>
+                    <MinusCircle />
+                    Remove from playlist
+                  </DropdownMenuItem>
+                )}
               />
             ))}
           </div>

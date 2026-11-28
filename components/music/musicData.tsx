@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  addMusicToPlaylistEndpoint,
   likeMusicEndpoint,
   musicEndpoint,
 } from "@/constants/api";
@@ -24,6 +23,7 @@ import { ChatCircle } from "phosphor-react";
 import MusicMenu from "./musicMenu";
 import MusicActionsRow from "./musicActionsRow";
 import MusicComments from "./musicComments";
+import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
 
 function MusicData({ musicId }: { musicId: number }) {
   const userContext = useContext(UserContext);
@@ -32,6 +32,7 @@ function MusicData({ musicId }: { musicId: number }) {
   const [musicData, setMusicData] = useState<FullMusicData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
   const toastContext = useContext(ToastContext);
   const isUploaded = musicData?.uploadStatus === "uploaded";
   const isOwner = !!musicData?.uploader && userContext.user?.userId === musicData.uploader.userId;
@@ -89,16 +90,6 @@ function MusicData({ musicId }: { musicId: number }) {
         isLiked,
         likeCount: currentMusicData.likeCount + (isLiked ? 1 : -1),
       };
-    });
-  };
-
-  const handleAddToPlaylist = async () => {
-    const response = await userContext.protectedFetch(addMusicToPlaylistEndpoint(musicId), {
-      method: "POST",
-    });
-    toastContext.show({
-      title: isRequestError(response) ? "Failed to add to playlist" : "Added to playlist",
-      type: isRequestError(response) ? "error" : "success",
     });
   };
 
@@ -171,10 +162,15 @@ function MusicData({ musicId }: { musicId: number }) {
               likeCount={musicData.likeCount}
               onPlay={() => (isCurrent ? togglePlay() : void playMusic(musicData))}
               onLike={handleLike}
-              onAddToPlaylist={handleAddToPlaylist}
+              onAddToPlaylist={() => setIsAddToPlaylistOpen(true)}
             />
           )}
         </div>
+        <AddToPlaylistDialog
+          musicId={musicId}
+          isOpen={isAddToPlaylistOpen}
+          onOpenChange={setIsAddToPlaylistOpen}
+        />
         {description && (
           <div className="min-w-0 text-sm text-foreground [overflow-wrap:anywhere] whitespace-pre-wrap">
             <span className="font-semibold">Description: </span>

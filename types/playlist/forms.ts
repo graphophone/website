@@ -9,3 +9,9 @@ export const playlistSchema = z.object({
 });
 
 export type PlaylistForm = z.infer<typeof playlistSchema>;
+
+export const editPlaylistSchema = playlistSchema.pick({
+    name: true,
+});
+
+export type EditPlaylistForm = z.infer<typeof editPlaylistSchema>;

@@ -38,8 +38,6 @@ export const userMusicEndpoint = (userId: number, pageNumber: number) =>
         `${musicBase}/user-music/${userId}?pageNumber=${pageNumber}`;
 export const editMusicEndpoint = (musicId: number) => `${musicBase}/${musicId}`;
 export const deleteMusicEndpoint = (musicId: number) => `${musicBase}/${musicId}`;
-// to implement
-export const addMusicToPlaylistEndpoint = (musicId: number) => `${musicBase}/${musicId}/playlist`;
 export const requestUploadMusicAudioEndpoint = (musicId: number) =>
         `${musicBase}/request-upload-audio/${musicId}`;
 export const notifyUploadMusicAudioEndpoint = (musicId: number) =>
@@ -63,5 +61,7 @@ export const createPlaylistEndpoint = `${playlistsBase}/create`;
 export const userPlaylistsEndpoint = (userId: number, lastId?: number) =>
         `${playlistsBase}/user-playlists/${userId}${lastId === undefined ? '' : `?lastId=${lastId}`}`;
 export const playlistEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}`;
+export const togglePlaylistMusicEndpoint = (playlistId: number) =>
+        `${playlistsBase}/${playlistId}/toggle-music`;
 export const playlistMusicEndpoint = (playlistId: number, lastId?: number) =>
         `${playlistsBase}/${playlistId}/music${lastId === undefined ? '' : `?lastId=${lastId}`}`;

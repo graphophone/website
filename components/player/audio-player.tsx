@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  addMusicToPlaylistEndpoint,
-  likeMusicEndpoint,
-} from "@/constants/api";
+import { likeMusicEndpoint } from "@/constants/api";
 import { UserContext } from "@/context/userContext";
 import { PlayerContext } from "@/context/playerContext";
 import { ToastContext } from "@/context/toastContext";
@@ -16,6 +13,7 @@ import { Button } from "../ui/button";
 import S3Image from "../s3Image";
 import UserChip from "../user/userChip";
 import { useHorizontalSwipe } from "@/hooks/use-horizontal-swipe";
+import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
 
 const formatTime = (seconds: number) => {
   const total = Math.floor(seconds);
@@ -37,6 +35,7 @@ function AudioPlayer() {
   const [scrubTime, setScrubTime] = useState<number | null>(null);
   const toastContext = useContext(ToastContext);
   const [likedMusic, setLikedMusic] = useState<{ id: number; isLiked: boolean } | null>(null);
+  const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
   const swipeHandlers = useHorizontalSwipe({
     onSwipeLeft: playNextMusic,
     onSwipeRight: playPreviousMusic,
@@ -67,16 +66,6 @@ function AudioPlayer() {
       return;
     }
     setLikedMusic({ id: currentMusic.id, isLiked: !isLiked });
-  };
-
-  const handleAddToPlaylist = async () => {
-    const response = await userContext.protectedFetch(addMusicToPlaylistEndpoint(currentMusic.id), {
-      method: "POST",
-    });
-    toastContext.show({
-      title: isRequestError(response) ? "Failed to add to playlist" : "Added to playlist",
-      type: isRequestError(response) ? "error" : "success",
-    });
   };
 
   return (
@@ -177,12 +166,17 @@ function AudioPlayer() {
             variant="outline"
             size="icon"
             aria-label="Add to playlist"
-            onClick={handleAddToPlaylist}
+            onClick={() => setIsAddToPlaylistOpen(true)}
           >
             <ListPlus />
           </Button>
         </div>
       </div>
+      <AddToPlaylistDialog
+        musicId={currentMusic.id}
+        isOpen={isAddToPlaylistOpen}
+        onOpenChange={setIsAddToPlaylistOpen}
+      />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { playlistEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
+import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import type { PlaylistEntry } from "@/types/playlist/playlist";
 import Image from "next/image";
@@ -12,12 +13,15 @@ import { Spinner } from "../ui/spinner";
 import S3Image from "../s3Image";
 import UserChip from "../user/userChip";
 import PlaylistMusic from "./playlistMusic";
+import PlaylistMenu from "./playlistMenu";
 
 function PlaylistOverview({ playlistId }: { playlistId: number }) {
+  const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const router = useRouter();
   const [playlist, setPlaylist] = useState<PlaylistEntry | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const isOwner = !!playlist?.uploader && userContext.user?.userId === playlist.uploader.userId;
 
   useEffect(() => {
     (async () => {
@@ -42,6 +46,10 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
       setIsLoading(false);
     })();
   }, [playlistId, router, toastContext]);
+
+  const renamePlaylist = (name: string) => {
+    setPlaylist(currentPlaylist => currentPlaylist && { ...currentPlaylist, name });
+  };
 
   if (isLoading || playlist === null) {
     return (
@@ -72,9 +80,19 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
           </div>
 
           <div className="min-w-0 flex flex-1 flex-col gap-2">
-            <h1 className="min-w-0 line-clamp-2 break-words text-xl font-bold md:text-3xl" title={playlist.name}>
-              {playlist.name}
-            </h1>
+            <div className="flex items-start gap-2">
+              <h1 className="min-w-0 flex-1 line-clamp-2 break-words text-xl font-bold md:text-3xl" title={playlist.name}>
+                {playlist.name}
+              </h1>
+              {isOwner && (
+                <PlaylistMenu
+                  playlistId={playlist.id}
+                  name={playlist.name}
+                  onRenamed={renamePlaylist}
+                  onDeleted={() => router.push(`/user/${userContext.user?.userId}/playlists`)}
+                />
+              )}
+            </div>
             {playlist.uploader ?
               <UserChip profile={playlist.uploader} withFollowButton={true} /> :
               <span className="text-sm text-foreground/50">Failed to get user</span>
@@ -82,7 +100,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
           </div>
         </div>
         <section className="flex flex-col border-t pt-4">
-          <PlaylistMusic playlistId={playlistId} />
+          <PlaylistMusic playlistId={playlistId} isOwner={isOwner} />
         </section>
       </CardContent>
     </Card>

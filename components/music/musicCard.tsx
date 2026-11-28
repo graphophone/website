@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  addMusicToPlaylistEndpoint,
-  likeMusicEndpoint,
-} from "@/constants/api";
+import { likeMusicEndpoint } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { ToastContext } from "@/context/toastContext";
@@ -17,6 +14,7 @@ import S3Image from "../s3Image";
 import UserChip from "../user/userChip";
 import MusicMenu from "./musicMenu";
 import MusicActionsRow from "./musicActionsRow";
+import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
 
 interface Props {
   music: MusicEntry;
@@ -29,6 +27,7 @@ function MusicCard({ music, onDeleted, menuItems }: Props) {
   const { currentMusic, isPlaying, playMusic, togglePlay } = useContext(PlayerContext);
   const toastContext = useContext(ToastContext);
   const [musicData, setMusicData] = useState(music);
+  const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
   const isUploaded = musicData.uploadStatus === "uploaded";
   const isOwner = !!musicData.uploader && userContext.user?.userId === musicData.uploader.userId;
   const isCurrent = currentMusic?.id === musicData.id;
@@ -62,16 +61,6 @@ function MusicCard({ music, onDeleted, menuItems }: Props) {
         isLiked,
         likeCount: currentMusic.likeCount + (isLiked ? 1 : -1),
       };
-    });
-  };
-
-  const handleAddToPlaylist = async () => {
-    const response = await userContext.protectedFetch(addMusicToPlaylistEndpoint(musicData.id), {
-      method: "POST",
-    });
-    toastContext.show({
-      title: isRequestError(response) ? "Failed to add to playlist" : "Added to playlist",
-      type: isRequestError(response) ? "error" : "success",
     });
   };
 
@@ -128,10 +117,15 @@ function MusicCard({ music, onDeleted, menuItems }: Props) {
             likeCount={musicData.likeCount}
             onPlay={handlePlay}
             onLike={handleLike}
-            onAddToPlaylist={handleAddToPlaylist}
+            onAddToPlaylist={() => setIsAddToPlaylistOpen(true)}
           />
         )}
       </div>
+      <AddToPlaylistDialog
+        musicId={musicData.id}
+        isOpen={isAddToPlaylistOpen}
+        onOpenChange={setIsAddToPlaylistOpen}
+      />
     </div>
   );
 }
