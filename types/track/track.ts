@@ -1,6 +1,13 @@
 import { CategoryData } from "../category/category";
 import { BasicUserData } from "../user/profile";
 
+export type TrackUploadStatus =
+    | "audio_not_uploaded"
+    | "waiting_for_processing"
+    | "processing_started"
+    | "uploaded"
+    | "upload_failed";
+
 export interface BasicTrackData {
     id: number;
     title: string;
@@ -8,8 +15,9 @@ export interface BasicTrackData {
     durationSeconds?: number;
     playCount: number;
     likeCount: number;
-    uploadStatus: string;
+    uploadStatus: TrackUploadStatus;
     isLiked: boolean;
+    isVisible: boolean;
     uploader: BasicUserData | null;
 }
 
@@ -21,7 +29,7 @@ export interface FullTrackData extends BasicTrackData {
 
 export interface BasicTrackPage {
     tracks: BasicTrackData[];
-    totalPages: number;
+    lastId: number | null;
 }
 
 export interface TrackLikeData {

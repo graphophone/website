@@ -8,6 +8,7 @@ import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import { formatCreatedAt } from "@/lib/utils";
+import { canReuploadAudio, uploadStatusLabels } from "@/lib/track";
 import { FullTrackData, TrackLikeData } from "@/types/track/track";
 import { useContext, useEffect, useState } from "react";
 import { Card, CardContent } from "../ui/card";
@@ -15,8 +16,8 @@ import { ToastContext } from "@/context/toastContext";
 import { useRouter } from "next/navigation";
 import { Spinner } from "../ui/spinner";
 import UserChip from "../user/userChip";
-import S3Image from "../s3Image";
-import Image from "next/image";
+import PlayableThumbnail from "../playableThumbnail";
+import PrivateBadge from "../privateBadge";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { ChatCircle } from "phosphor-react";
@@ -93,6 +94,19 @@ function TrackData({ trackId }: { trackId: number }) {
     });
   };
 
+  const handleAudioReuploaded = () => {
+    setTrackData(currentTrackData => {
+      if (!currentTrackData) {
+        return currentTrackData;
+      }
+
+      return {
+        ...currentTrackData,
+        uploadStatus: "waiting_for_processing",
+      };
+    });
+  };
+
   if (isLoading || trackData === null) {
     return (
       <div className="w-full h-full flex justify-center items-center">
@@ -105,36 +119,35 @@ function TrackData({ trackId }: { trackId: number }) {
     <Card className="w-full grow">
       <CardContent className="w-full h-full flex flex-col gap-4.5">
         <div className="grid w-full grid-cols-[auto_minmax(0,1fr)] gap-3 md:grid-rows-[auto_1fr] md:gap-x-4.5 md:gap-y-2">
-          <div className="relative size-24 overflow-clip rounded-[6px] md:row-span-2 md:size-48">
-            {trackData.thumbnailUrl ?
-              <S3Image
-                src={trackData.thumbnailUrl}
-                alt="track thumbnail"
-                style={{ objectFit: "cover" }}
-                fill={true}
-              /> :
-              <Image
-                src="/images/empty_thumbnail.png"
-                fill={true}
-                alt="empty track thumbnail"
-              />
-            }
-          </div>
+          <PlayableThumbnail
+            className="size-24 md:row-span-2 md:size-41"
+            thumbnailUrl={trackData.thumbnailUrl}
+            alt="track thumbnail"
+            emptyAlt="empty track thumbnail"
+            canPlay={isUploaded}
+            isPlaying={isCurrent && isPlaying}
+            onPlay={() => (isCurrent ? togglePlay() : void playTrack(trackData))}
+          />
 
           <div className="min-w-0 flex flex-col gap-2">
             <div className="flex items-start gap-2">
               <h1 className="min-w-0 flex-1 line-clamp-2 break-words text-xl font-bold md:text-3xl" title={trackData.title}>
                 {trackData.title}
               </h1>
-              {trackData.uploadStatus !== "uploaded" && (
-                <Badge className="shrink-0">{trackData.uploadStatus}</Badge>
-              )}
-              <TrackMenu
-                trackId={trackId}
-                isOwner={isOwner}
-                isUploaded={isUploaded}
-                onDeleted={() => router.push("/")}
-              />
+              <div className="flex shrink-0 items-center gap-2">
+                {!trackData.isVisible && <PrivateBadge />}
+                {trackData.uploadStatus !== "uploaded" && (
+                  <Badge>{uploadStatusLabels[trackData.uploadStatus]}</Badge>
+                )}
+                <TrackMenu
+                  trackId={trackId}
+                  isOwner={isOwner}
+                  isUploaded={isUploaded}
+                  canReuploadAudio={canReuploadAudio(trackData.uploadStatus)}
+                  onAudioReuploaded={handleAudioReuploaded}
+                  onDeleted={() => router.push("/")}
+                />
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm text-foreground">
               <span className="font-semibold">Categories:</span>
@@ -157,10 +170,8 @@ function TrackData({ trackId }: { trackId: number }) {
               className="col-span-2 md:col-span-1 md:self-end"
               durationSeconds={trackData.durationSeconds}
               isLiked={trackData.isLiked}
-              isPlaying={isCurrent && isPlaying}
               playCount={trackData.playCount}
               likeCount={trackData.likeCount}
-              onPlay={() => (isCurrent ? togglePlay() : void playTrack(trackData))}
               onLike={handleLike}
               onAddToPlaylist={() => setIsAddToPlaylistOpen(true)}
             />

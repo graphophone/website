@@ -1,7 +1,7 @@
 "use client";
 
 import { cn, formatCompactCount } from "@/lib/utils";
-import { Heart, ListPlus, Pause, Play, PlayCircle } from "phosphor-react";
+import { Heart, ListPlus, PlayCircle } from "phosphor-react";
 import { Button } from "../ui/button";
 
 const formatDuration = (durationSeconds: number) => {
@@ -13,10 +13,8 @@ const formatDuration = (durationSeconds: number) => {
 interface Props {
   durationSeconds?: number;
   isLiked: boolean;
-  isPlaying: boolean;
   playCount: number;
   likeCount: number;
-  onPlay: () => void;
   onLike: () => void;
   onAddToPlaylist: () => void;
   className?: string;
@@ -25,10 +23,8 @@ interface Props {
 function TrackActionsRow({
   durationSeconds,
   isLiked,
-  isPlaying,
   playCount,
   likeCount,
-  onPlay,
   onLike,
   onAddToPlaylist,
   className,
@@ -36,19 +32,6 @@ function TrackActionsRow({
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-foreground", className)}>
       <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="icon"
-          className="cursor-pointer text-foreground"
-          onClick={onPlay}
-          aria-label={isPlaying ? "Pause" : "Play"}
-        >
-          {isPlaying ? <Pause /> : <Play />}
-        </Button>
-        <span>{formatDuration(durationSeconds ?? 0)}</span>
-      </div>
-
-      <div className="flex items-center gap-2 md:gap-3">
         <Button
           className="shrink-0 cursor-pointer text-foreground"
           variant="outline"
@@ -70,9 +53,16 @@ function TrackActionsRow({
           <ListPlus />
           <span className="hidden md:inline">Add to playlist</span>
         </Button>
-        <span className="flex items-center gap-1"><PlayCircle />{formatCompactCount(playCount)}</span>
-        <span className="flex items-center gap-1"><Heart />{formatCompactCount(likeCount)}</span>
       </div>
+      <span className="flex items-center gap-1 text-foreground/70">
+        <PlayCircle />
+        {formatCompactCount(playCount)}
+        {" • "}
+        <Heart />
+        {formatCompactCount(likeCount)}
+        {" • "}
+        {formatDuration(durationSeconds ?? 0)}
+      </span>
     </div>
   );
 }

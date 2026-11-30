@@ -1,3 +1,6 @@
+const withCursor = (path: string, lastId?: number) =>
+        `${path}${lastId === undefined ? '' : `?lastId=${lastId}`}`;
+
 const authBase = '/api/auth';
 export const loginEndpoint = `${authBase}/login`;
 export const signUpEndpoint = `${authBase}/sign-up`;
@@ -34,8 +37,10 @@ export const removeThumbnailEndpoint = (trackId: number) =>
 export const notifyUploadThumbnailEndpoint = (trackId: number) =>
         `${tracksBase}/notify-upload-image/${trackId}`;
 export const trackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
-export const userTracksEndpoint = (userId: number, pageNumber: number) =>
-        `${tracksBase}/user/${userId}?pageNumber=${pageNumber}`;
+export const userTracksEndpoint = (userId: number, lastId?: number) =>
+        withCursor(`${tracksBase}/user/${userId}`, lastId);
+export const userLikedTracksEndpoint = (userId: number, lastId?: number) =>
+        withCursor(`${tracksBase}/user/${userId}/liked`, lastId);
 export const updateTrackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
 export const deleteTrackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
 export const requestUploadTrackAudioEndpoint = (trackId: number) =>
@@ -57,9 +62,13 @@ export const userCommentsEndpoint = (userId: number, pageNumber: number) =>
 const playlistsBase = '/api/playlists';
 export const createPlaylistEndpoint = `${playlistsBase}/`;
 export const userPlaylistsEndpoint = (userId: number, lastId?: number) =>
-        `${playlistsBase}/user/${userId}${lastId === undefined ? '' : `?lastId=${lastId}`}`;
+        withCursor(`${playlistsBase}/user/${userId}`, lastId);
+export const userLikedPlaylistsEndpoint = (userId: number, lastId?: number) =>
+        withCursor(`${playlistsBase}/user/${userId}/liked`, lastId);
 export const playlistEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}`;
 export const togglePlaylistTrackEndpoint = (playlistId: number) =>
         `${playlistsBase}/${playlistId}/tracks`;
 export const playlistTracksEndpoint = (playlistId: number, lastId?: number) =>
-        `${playlistsBase}/${playlistId}/tracks${lastId === undefined ? '' : `?lastId=${lastId}`}`;
+        withCursor(`${playlistsBase}/${playlistId}/tracks`, lastId);
+export const togglePlaylistLikeEndpoint = (playlistId: number) =>
+        `${playlistsBase}/${playlistId}/like`;

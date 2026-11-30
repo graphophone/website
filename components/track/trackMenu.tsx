@@ -6,7 +6,7 @@ import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import { useRouter } from "next/navigation";
 import React, { useContext, useState } from "react";
-import { DotsThree, Flag, Pencil, Trash } from "phosphor-react";
+import { DotsThree, Flag, Pencil, Trash, UploadSimple } from "phosphor-react";
 import { Button } from "../ui/button";
 import {
   DropdownMenu,
@@ -15,20 +15,32 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import ConfirmDialog from "../confirmDialog";
+import ReuploadAudioDialog from "./reuploadAudioDialog";
 
 interface Props {
   trackId: number;
   isOwner: boolean;
   isUploaded: boolean;
+  canReuploadAudio: boolean;
+  onAudioReuploaded: () => void;
   onDeleted: () => void;
   children?: React.ReactNode;
 }
 
-function TrackMenu({ trackId, isOwner, isUploaded, onDeleted, children }: Props) {
+function TrackMenu({
+  trackId,
+  isOwner,
+  isUploaded,
+  canReuploadAudio,
+  onAudioReuploaded,
+  onDeleted,
+  children,
+}: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const router = useRouter();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isReuploadDialogOpen, setIsReuploadDialogOpen] = useState(false);
 
   const handleDelete = async () => {
     const response = await userContext.protectedFetch(deleteTrackEndpoint(trackId), {
@@ -65,6 +77,12 @@ function TrackMenu({ trackId, isOwner, isUploaded, onDeleted, children }: Props)
               Edit
             </DropdownMenuItem>
           )}
+          {isOwner && canReuploadAudio && (
+            <DropdownMenuItem onClick={() => setIsReuploadDialogOpen(true)}>
+              <UploadSimple />
+              Reupload audio
+            </DropdownMenuItem>
+          )}
           {isOwner && isUploaded && (
             <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
               <Trash />
@@ -80,6 +98,12 @@ function TrackMenu({ trackId, isOwner, isUploaded, onDeleted, children }: Props)
           {children}
         </DropdownMenuContent>
       </DropdownMenu>
+      <ReuploadAudioDialog
+        trackId={trackId}
+        isOpen={isReuploadDialogOpen}
+        onOpenChange={setIsReuploadDialogOpen}
+        onReuploaded={onAudioReuploaded}
+      />
       <ConfirmDialog
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}

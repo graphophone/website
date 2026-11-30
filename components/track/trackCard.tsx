@@ -5,12 +5,13 @@ import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
+import { canReuploadAudio, uploadStatusLabels } from "@/lib/track";
 import type { BasicTrackData, TrackLikeData } from "@/types/track/track";
-import Image from "next/image";
 import Link from "next/link";
 import React, { useContext, useState } from "react";
 import { Badge } from "../ui/badge";
-import S3Image from "../s3Image";
+import PlayableThumbnail from "../playableThumbnail";
+import PrivateBadge from "../privateBadge";
 import UserChip from "../user/userChip";
 import TrackMenu from "./trackMenu";
 import TrackActionsRow from "./trackActionsRow";
@@ -61,18 +62,15 @@ function TrackCard({ track, onDeleted, menuItems }: Props) {
   return (
     <div className="w-full py-3 md:py-4">
       <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 md:grid-rows-[auto_1fr] md:gap-x-4">
-        <div className="relative size-20 shrink-0 overflow-clip rounded-[6px] md:row-span-2 md:size-36">
-          {trackData.thumbnailUrl ? (
-            <S3Image
-              src={trackData.thumbnailUrl}
-              alt="track thumbnail"
-              fill={true}
-              style={{ objectFit: "cover" }}
-            />
-          ) : (
-            <Image src="/images/empty_thumbnail.png" fill={true} alt="empty track thumbnail" />
-          )}
-        </div>
+        <PlayableThumbnail
+          className="size-20 md:row-span-2 md:size-32"
+          thumbnailUrl={trackData.thumbnailUrl}
+          alt="track thumbnail"
+          emptyAlt="empty track thumbnail"
+          canPlay={isUploaded}
+          isPlaying={isCurrent && isPlaying}
+          onPlay={handlePlay}
+        />
 
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -83,13 +81,19 @@ function TrackCard({ track, onDeleted, menuItems }: Props) {
             >
               {trackData.title}
             </Link>
-            {isOwner && trackData.uploadStatus !== "uploaded" && (
-              <Badge className="shrink-0">{trackData.uploadStatus}</Badge>
+            {!trackData.isVisible && <PrivateBadge />}
+            {trackData.uploadStatus !== "uploaded" && (
+              <Badge className="shrink-0">{uploadStatusLabels[trackData.uploadStatus]}</Badge>
             )}
             <TrackMenu
               trackId={trackData.id}
               isOwner={isOwner}
               isUploaded={isUploaded}
+              canReuploadAudio={canReuploadAudio(trackData.uploadStatus)}
+              onAudioReuploaded={() => setTrackData(currentTrack => ({
+                ...currentTrack,
+                uploadStatus: "waiting_for_processing",
+              }))}
               onDeleted={onDeleted}
             >
               {menuItems}
@@ -106,10 +110,8 @@ function TrackCard({ track, onDeleted, menuItems }: Props) {
             className="col-span-2 md:col-span-1 md:self-end"
             durationSeconds={trackData.durationSeconds}
             isLiked={trackData.isLiked}
-            isPlaying={isCurrent && isPlaying}
             playCount={trackData.playCount}
             likeCount={trackData.likeCount}
-            onPlay={handlePlay}
             onLike={handleLike}
             onAddToPlaylist={() => setIsAddToPlaylistOpen(true)}
           />

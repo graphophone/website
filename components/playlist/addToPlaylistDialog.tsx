@@ -4,16 +4,18 @@ import { togglePlaylistTrackEndpoint, userPlaylistsEndpoint } from "@/constants/
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
-import type { BasicPlaylistData, PlaylistMembershipData } from "@/types/playlist/playlist";
+import type { PlaylistForm } from "@/types/playlist/forms";
+import type { BasicPlaylistData, BasicPlaylistPage, PlaylistMembershipData } from "@/types/playlist/playlist";
+import { toIsVisible } from "@/types/visibility/visibility";
 import Image from "next/image";
-import Link from "next/link";
-import { Plus } from "phosphor-react";
+import { Lock, Plus } from "phosphor-react";
 import { useContext, useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
 import S3Image from "../s3Image";
+import CreatePlaylistDialog from "./createPlaylistDialog";
 
 const playlistsTexts = {
   loadError: "Unable to load your playlists.",
@@ -30,7 +32,7 @@ async function fetchMyPlaylistsPage(userId: number, lastId?: number) {
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as BasicPlaylistData[];
+  return await response.json() as BasicPlaylistPage;
 }
 
 interface Props {
@@ -43,12 +45,13 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const [playlists, setPlaylists] = useState<BasicPlaylistData[]>([]);
-  const [hasMore, setHasMore] = useState(true);
+  const [lastId, setLastId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [togglingPlaylistId, setTogglingPlaylistId] = useState<number | null>(null);
+  const [isCreatePlaylistOpen, setIsCreatePlaylistOpen] = useState(false);
   const endOfListRef = useRef<HTMLDivElement>(null);
   const userId = userContext.user?.userId;
   const searchToken = search.trim().toLowerCase();
@@ -65,8 +68,8 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
       setSearch("");
       try {
         const data = await fetchMyPlaylistsPage(userId);
-        setPlaylists(data);
-        setHasMore(data.length > 0);
+        setPlaylists(data.playlists);
+        setLastId(data.lastId);
         setError(null);
       } catch {
         setError(playlistsTexts.loadError);
@@ -83,16 +86,16 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
     }
 
     const observer = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting || isLoading || isLoadingNextPage || !hasMore) {
+      if (!entries[0].isIntersecting || isLoading || isLoadingNextPage || lastId === null) {
         return;
       }
 
       (async () => {
         setIsLoadingNextPage(true);
         try {
-          const data = await fetchMyPlaylistsPage(userId, playlists.at(-1)?.id);
-          setPlaylists(currentPlaylists => [...currentPlaylists, ...data]);
-          setHasMore(data.length > 0);
+          const data = await fetchMyPlaylistsPage(userId, lastId);
+          setPlaylists(currentPlaylists => [...currentPlaylists, ...data.playlists]);
+          setLastId(data.lastId);
           setError(null);
         } catch {
           setError(playlistsTexts.loadMoreError);
@@ -103,7 +106,7 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
     });
     observer.observe(endOfList);
     return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, hasMore, playlists, userId]);
+  }, [isLoading, isLoadingNextPage, lastId, userId]);
 
   const handleToggle = async (playlistId: number) => {
     setTogglingPlaylistId(playlistId);
@@ -123,6 +126,22 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
       title: isAdded ? "Added to playlist" : "Removed from playlist",
       type: "success",
     });
+  };
+
+  const handlePlaylistCreated = (playlistId: number, data: PlaylistForm) => {
+    setPlaylists(currentPlaylists => [
+      {
+        id: playlistId,
+        name: data.name,
+        uploader: userContext.user,
+        tracksCount: 0,
+        totalDurationSeconds: 0,
+        likeCount: 0,
+        isLiked: false,
+        isVisible: toIsVisible(data.visibility),
+      },
+      ...currentPlaylists,
+    ]);
   };
 
   return (
@@ -171,6 +190,7 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
                           )}
                         </div>
                         <span className="min-w-0 truncate text-sm" title={item.name}>{item.name}</span>
+                        {!item.isVisible && <Lock className="shrink-0" aria-label="Private" />}
                       </Button>
                     ))}
                     <div ref={endOfListRef} className="flex min-h-8 w-full justify-center">
@@ -183,14 +203,18 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
             <DialogFooter>
               <Button
                 variant="outline"
-                nativeButton={false}
-                render={<Link href="/create-playlist" />}
                 className="cursor-pointer"
+                onClick={() => setIsCreatePlaylistOpen(true)}
               >
                 <Plus />
                 Create playlist
               </Button>
             </DialogFooter>
+            <CreatePlaylistDialog
+              isOpen={isCreatePlaylistOpen}
+              onOpenChange={setIsCreatePlaylistOpen}
+              onCreated={handlePlaylistCreated}
+            />
           </>
         ) : (
           <p className="text-sm text-foreground">{playlistsTexts.loggedOut}</p>

@@ -2,17 +2,20 @@
 
 import type Hls from "hls.js";
 import { BasicTrackData } from "@/types/track/track";
+import { PlaylistTrackPage } from "@/types/playlist/playlist";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ToastContext } from "./toastContext";
-import { requestTrackPlayEndpoint } from "@/constants/api";
+import { playlistTracksEndpoint, requestTrackPlayEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
 
 export interface IPlayerContext {
   currentTrack: BasicTrackData | null;
+  currentPlaylistId: number | null;
   isPlaying: boolean;
   currentTime: number;
   duration: number;
   playTrack: (track: BasicTrackData) => Promise<void>;
+  playPlaylist: (playlistId: number) => Promise<void>;
   pauseTrack: () => void;
   resumeTrack: () => void;
   togglePlay: () => void;
@@ -23,10 +26,14 @@ export interface IPlayerContext {
 
 export const PlayerContext = createContext<IPlayerContext>({
   currentTrack: null,
+  currentPlaylistId: null,
   isPlaying: false,
   currentTime: 0,
   duration: 0,
   playTrack: () => {
+    throw new Error("Function not implemented.");
+  },
+  playPlaylist: () => {
     throw new Error("Function not implemented.");
   },
   pauseTrack: () => {
@@ -59,6 +66,7 @@ export function PlayerContextProvider({
   const hlsRef = useRef<Hls | null>(null);
   const loadIdRef = useRef(0);
   const [currentTrack, setCurrentTrack] = useState<BasicTrackData | null>(null);
+  const [currentPlaylistId, setCurrentPlaylistId] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -110,7 +118,7 @@ export function PlayerContextProvider({
     };
   }, []);
 
-  const playTrack = async (track: BasicTrackData) => {
+  const playTrack = async (track: BasicTrackData, playlistId: number | null = null) => {
     const loadId = ++loadIdRef.current;
     const isStale = () => loadId !== loadIdRef.current;
 
@@ -192,6 +200,32 @@ export function PlayerContextProvider({
     hls.loadSource(`${process.env.NEXT_PUBLIC_EXTERNAL_ASSETS_URL}/${hlsId}`);
 
     setCurrentTrack({ ...track });
+    setCurrentPlaylistId(playlistId);
+  };
+
+  const playPlaylist = async (playlistId: number) => {
+    const res = await fetch(playlistTracksEndpoint(playlistId), {
+      method: "GET",
+    });
+    if (isRequestError(res)) {
+      toastContext.show({
+        title: "Failed to play playlist",
+        type: "error",
+      });
+      return;
+    }
+
+    const { tracks }: PlaylistTrackPage = await res.json();
+    const track = tracks.find(item => item.uploadStatus === "uploaded");
+    if (!track) {
+      toastContext.show({
+        title: "This playlist has no tracks to play",
+        type: "error",
+      });
+      return;
+    }
+
+    await playTrack(track, playlistId);
   };
 
   const pauseTrack = () => {
@@ -235,10 +269,12 @@ export function PlayerContextProvider({
     <PlayerContext.Provider
       value={{
         currentTrack,
+        currentPlaylistId,
         isPlaying,
         currentTime,
         duration,
         playTrack,
+        playPlaylist,
         pauseTrack,
         resumeTrack,
         togglePlay,

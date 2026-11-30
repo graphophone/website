@@ -14,19 +14,20 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import ConfirmDialog from "../confirmDialog";
-import RenamePlaylistDialog from "./renamePlaylistDialog";
+import EditPlaylistDialog, { type PlaylistUpdate } from "./editPlaylistDialog";
 
 interface Props {
   playlistId: number;
   name: string;
-  onRenamed: (name: string) => void;
+  isVisible: boolean;
+  onUpdated: (update: PlaylistUpdate) => void;
   onDeleted: () => void;
 }
 
-function PlaylistMenu({ playlistId, name, onRenamed, onDeleted }: Props) {
+function PlaylistMenu({ playlistId, name, isVisible, onUpdated, onDeleted }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   const handleDelete = async () => {
@@ -58,9 +59,9 @@ function PlaylistMenu({ playlistId, name, onRenamed, onDeleted }: Props) {
           <DotsThree />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setIsRenameDialogOpen(true)}>
+          <DropdownMenuItem onClick={() => setIsEditDialogOpen(true)}>
             <Pencil />
-            Rename
+            Edit
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
             <Trash />
@@ -68,12 +69,14 @@ function PlaylistMenu({ playlistId, name, onRenamed, onDeleted }: Props) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <RenamePlaylistDialog
+      <EditPlaylistDialog
+        key={`${name}-${isVisible}`}
         playlistId={playlistId}
         name={name}
-        isOpen={isRenameDialogOpen}
-        onOpenChange={setIsRenameDialogOpen}
-        onRenamed={onRenamed}
+        isVisible={isVisible}
+        isOpen={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        onUpdated={onUpdated}
       />
       <ConfirmDialog
         isOpen={isDeleteDialogOpen}

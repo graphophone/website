@@ -8,6 +8,7 @@ import { isRequestError } from "@/lib/error";
 import { CategoryData } from "@/types/category/category";
 import { editTrackSchema, type EditTrackForm } from "@/types/track/forms";
 import { FullTrackData } from "@/types/track/track";
+import { toIsVisible, toVisibility } from "@/types/visibility/visibility";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useContext, useState } from "react";
@@ -20,6 +21,7 @@ import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from 
 import { Spinner } from "../ui/spinner";
 import CategoriesSelect from "../upload-track/categoriesSelect";
 import ThumbnailUpload from "../upload-track/thumbnailUpload";
+import VisibilitySelect from "../visibilitySelect";
 
 function EditTrackForm({ trackData }: { trackData: FullTrackData }) {
   const router = useRouter();
@@ -33,6 +35,7 @@ function EditTrackForm({ trackData }: { trackData: FullTrackData }) {
       title: trackData.title,
       description: trackData.description ?? "",
       categories: trackData.categories,
+      visibility: toVisibility(trackData.isVisible),
       thumbnail: undefined,
     },
     mode: "onTouched",
@@ -49,6 +52,7 @@ function EditTrackForm({ trackData }: { trackData: FullTrackData }) {
         title: data.title,
         description: data.description ?? null,
         categoriesIds: data.categories.map(category => category.id),
+        isVisible: toIsVisible(data.visibility),
       }),
     });
 
@@ -145,6 +149,17 @@ function EditTrackForm({ trackData }: { trackData: FullTrackData }) {
                         onBlur={field.onBlur}
                       />
                       {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    </Field>
+                  )}
+                />
+
+                <Controller
+                  name="visibility"
+                  control={form.control}
+                  render={({ field }) => (
+                    <Field>
+                      <FieldLabel htmlFor="visibility">Visibility</FieldLabel>
+                      <VisibilitySelect {...field} id="visibility" />
                     </Field>
                   )}
                 />

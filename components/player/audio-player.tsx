@@ -6,12 +6,11 @@ import { PlayerContext } from "@/context/playerContext";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
 import type { TrackLikeData } from "@/types/track/track";
-import Image from "next/image";
 import Link from "next/link";
 import { useContext, useState } from "react";
 import { Heart, ListPlus, Pause, Play, SkipBack, SkipForward } from "phosphor-react";
 import { Button } from "../ui/button";
-import S3Image from "../s3Image";
+import PlayableThumbnail from "../playableThumbnail";
 import UserChip from "../user/userChip";
 import { useHorizontalSwipe } from "@/hooks/use-horizontal-swipe";
 import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
@@ -76,18 +75,24 @@ function AudioPlayer() {
         className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t bg-card p-2 shadow-sm md:grid-cols-[auto_auto_auto_auto_minmax(0,1fr)_auto] md:gap-y-2 md:p-3"
         {...swipeHandlers}
       >
-        <div className="relative hidden size-20 shrink-0 overflow-clip rounded-[6px] md:col-start-1 md:row-span-2 md:row-start-1 md:block">
-          {currentTrack.thumbnailUrl ? (
-            <S3Image
-              src={currentTrack.thumbnailUrl}
-              alt="track thumbnail"
-              fill={true}
-              style={{ objectFit: "cover" }}
-            />
-          ) : (
-            <Image src="/images/empty_thumbnail.png" fill={true} alt="empty track thumbnail" />
-          )}
-        </div>
+        <PlayableThumbnail
+          className="col-start-1 row-span-2 row-start-1 size-14 md:hidden"
+          thumbnailUrl={currentTrack.thumbnailUrl}
+          alt="track thumbnail"
+          emptyAlt="empty track thumbnail"
+          canPlay={true}
+          isPlaying={isPlaying}
+          onPlay={togglePlay}
+        />
+        <PlayableThumbnail
+          className="hidden size-20 md:col-start-1 md:row-span-2 md:row-start-1 md:block"
+          thumbnailUrl={currentTrack.thumbnailUrl}
+          alt="track thumbnail"
+          emptyAlt="empty track thumbnail"
+          canPlay={false}
+          isPlaying={isPlaying}
+          onPlay={togglePlay}
+        />
 
         <div className="col-start-2 row-start-1 flex min-w-0 items-center justify-between gap-3 md:col-span-5">
           <Link
@@ -117,15 +122,11 @@ function AudioPlayer() {
         <Button
           variant="outline"
           size="icon"
-          className="col-start-1 row-span-2 row-start-1 size-12 cursor-pointer text-foreground md:col-start-3 md:row-span-1 md:row-start-2 md:size-8"
+          className="hidden size-8 cursor-pointer text-foreground md:col-start-3 md:row-start-2 md:inline-flex"
           aria-label={isPlaying ? "Pause" : "Play"}
           onClick={togglePlay}
         >
-          {isPlaying ? (
-            <Pause className="size-6 md:size-4" />
-          ) : (
-            <Play className="size-6 md:size-4" />
-          )}
+          {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
         </Button>
         <Button
           variant="outline"

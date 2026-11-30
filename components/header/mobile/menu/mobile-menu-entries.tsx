@@ -5,11 +5,16 @@ import { BellSimple, MusicNote, Playlist, SignIn, UserPlus } from "phosphor-reac
 import { UserContext } from "@/context/userContext"
 import { Spinner } from "@/components/ui/spinner"
 import MobileMenuLink from "./mobile-menu-link"
+import MobileMenuButton from "./mobile-menu-button"
 import MobileProfileLink from "./mobile-profile-link"
 import MobileThemeSwitch from "./mobile-theme-switch"
 import MobileMoreActions from "./mobile-more-actions"
 
-function MobileMenuEntries() {
+interface Props {
+    onCreatePlaylist: () => void
+}
+
+function MobileMenuEntries({ onCreatePlaylist }: Props) {
     const userContext = useContext(UserContext)
 
     if (userContext.isLoading) {
@@ -43,10 +48,10 @@ function MobileMenuEntries() {
                 <MusicNote size={20} weight="fill" />
                 Upload track
             </MobileMenuLink>
-            <MobileMenuLink href="/create-playlist">
+            <MobileMenuButton onClick={onCreatePlaylist}>
                 <Playlist size={20} weight="fill" />
                 Create playlist
-            </MobileMenuLink>
+            </MobileMenuButton>
             <MobileMenuLink href="/notifications">
                 <BellSimple size={20} weight="fill" />
                 Notifications

@@ -1,4 +1,5 @@
 import * as z from 'zod';
+import { visibilitySchema } from '../visibility/visibility';
 
 export const uploadTrackSchema = z.object({
     title: z.string()
@@ -15,6 +16,7 @@ export const uploadTrackSchema = z.object({
     )
         .min(1)
         .max(3),
+    visibility: visibilitySchema,
     thumbnail: z.instanceof(File)
         .refine(
             file => [
@@ -47,3 +49,9 @@ export const editTrackSchema = uploadTrackSchema.omit({
 });
 
 export type EditTrackForm = z.infer<typeof editTrackSchema>;
+
+export const reuploadAudioSchema = uploadTrackSchema.pick({
+    audio: true,
+});
+
+export type ReuploadAudioForm = z.infer<typeof reuploadAudioSchema>;

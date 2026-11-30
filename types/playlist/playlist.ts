@@ -6,6 +6,16 @@ export interface BasicPlaylistData {
     name: string;
     uploader: BasicUserData | null;
     thumbnailUrl?: string;
+    tracksCount: number;
+    totalDurationSeconds: number;
+    likeCount: number;
+    isLiked: boolean;
+    isVisible: boolean;
+}
+
+export interface BasicPlaylistPage {
+    playlists: BasicPlaylistData[];
+    lastId: number | null;
 }
 
 export interface PlaylistTrackPage {
@@ -15,4 +25,8 @@ export interface PlaylistTrackPage {
 
 export interface PlaylistMembershipData {
     isAdded: boolean;
+}
+
+export interface PlaylistLikeData {
+    isLiked: boolean;
 }

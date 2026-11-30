@@ -7,6 +7,7 @@ const profileSections = [
   { label: 'All', href: '' },
   { label: 'Tracks', href: 'tracks' },
   { label: 'Playlists', href: 'playlists' },
+  { label: 'Likes', href: 'likes' },
   { label: 'Comments', href: 'comments' },
   { label: 'About', href: 'about' },
 ];

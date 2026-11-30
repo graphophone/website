@@ -18,14 +18,18 @@ import { isRequestError } from '@/lib/error';
 import { ToastContext } from '@/context/toastContext';
 import { useRouter } from 'next/navigation';
 import AudioUpload from '@/components/upload-track/audioUpload';
+import VisibilitySelect from '@/components/visibilitySelect';
 import { AssetContext } from '@/context/assetContext';
-import { notifyUploadThumbnailEndpoint, notifyUploadTrackAudioEndpoint, removeThumbnailEndpoint, requestUploadThumbnailEndpoint, requestUploadTrackAudioEndpoint, createTrackEndpoint } from '@/constants/api';
+import { notifyUploadThumbnailEndpoint, removeThumbnailEndpoint, requestUploadThumbnailEndpoint, createTrackEndpoint } from '@/constants/api';
+import { useTrackAudioUpload } from '@/hooks/use-track-audio-upload';
+import { toIsVisible } from '@/types/visibility/visibility';
 
 function UploadTrackInformationPage() {
   const router = useRouter();
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const assetContext = useContext(AssetContext);
+  const { uploadTrackAudio } = useTrackAudioUpload();
   const [isLoading, setIsLoading] = useState(false);
 
   const uploadTrackForm = useForm<UploadTrackForm>({
@@ -34,6 +38,7 @@ function UploadTrackInformationPage() {
       title: '',
       description: undefined,
       categories: [],
+      visibility: 'public',
       thumbnail: undefined,
       audio: undefined,
     },
@@ -70,36 +75,6 @@ function UploadTrackInformationPage() {
     }
   };
 
-  const handleAudioUpload = async (trackId: number, audio: File) => {
-    const uploadError = await assetContext.uploadAsset({
-      requestUploadEndpoint: requestUploadTrackAudioEndpoint(trackId),
-      notifyUploadEndpoint: notifyUploadTrackAudioEndpoint(trackId),
-      removeEndpoint: 'never used',
-    }, audio);
-
-    if (uploadError === "remove_fail") {
-      toastContext.show({
-        title: "Failed to remove audio",
-        type: "error",
-      });
-    } else if (uploadError === "request_upload_fail") {
-      toastContext.show({
-        title: "Failed to request upload audio",
-        type: "error",
-      });
-    } else if (uploadError === "upload_fail") {
-      toastContext.show({
-        title: "Failed to upload audio",
-        type: "error",
-      });
-    } else if (uploadError === "notify_upload_fail") {
-      toastContext.show({
-        title: "Failed to notify upload audio",
-        type: "error",
-      });
-    }
-  };
-
   const handleSubmit = async (data: UploadTrackForm) => {
     if (!data.audio) {
       return;
@@ -115,6 +90,7 @@ function UploadTrackInformationPage() {
         title: data.title,
         description: data.description ?? null,
         categoriesIds: data.categories.map(category => category.id),
+        isVisible: toIsVisible(data.visibility),
       }),
     });
     if (isRequestError(uploadRes)) {
@@ -132,7 +108,7 @@ function UploadTrackInformationPage() {
     if (data.thumbnail) {
       requests.push(handleThumbnailUpload(trackId, data.thumbnail));
     }
-    requests.push(handleAudioUpload(trackId, data.audio));
+    requests.push(uploadTrackAudio(trackId, data.audio));
     await Promise.allSettled(requests);
 
     toastContext.show({
@@ -147,6 +123,7 @@ function UploadTrackInformationPage() {
       title: '',
       description: '',
       categories: [],
+      visibility: 'public',
       thumbnail: undefined,
     });
   }
@@ -244,6 +221,19 @@ function UploadTrackInformationPage() {
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
                       )}
+                    </Field>
+                  )}
+                />
+
+                <Controller
+                  name="visibility"
+                  control={uploadTrackForm.control}
+                  render={({ field }) => (
+                    <Field>
+                      <FieldLabel htmlFor="visibility">
+                        Visibility
+                      </FieldLabel>
+                      <VisibilitySelect {...field} id="visibility" />
                     </Field>
                   )}
                 />
