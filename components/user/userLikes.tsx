@@ -2,6 +2,7 @@
 
 import type { BasicUserData } from "@/types/user/profile";
 import { useState } from "react";
+import { userLikedTracksEndpoint } from "@/constants/api";
 import { Button } from "../ui/button";
 import UserPlaylists from "./userPlaylists";
 import UserTracks from "./userTracks";
@@ -31,7 +32,12 @@ function UserLikes({ profile }: { profile: BasicUserData }) {
         ))}
       </div>
       {currentTab === "tracks" ?
-        <UserTracks profile={profile} liked={true} /> :
+        (
+          <UserTracks
+            endpoint={userLikedTracksEndpoint(profile.userId)}
+            emptyText={`${profile.username} hasn't liked any tracks yet`}
+          />
+        ) :
         <UserPlaylists profile={profile} liked={true} />
       }
     </div>

@@ -1,22 +1,19 @@
 "use client";
 
-import { userLikedTracksEndpoint, userTracksEndpoint } from "@/constants/api";
+import { withCursor } from "@/constants/api";
 import { UserContext, type IUserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import type { BasicTrackData, BasicTrackPage } from "@/types/track/track";
-import type { BasicUserData } from "@/types/user/profile";
 import { useContext, useEffect, useRef, useState } from "react";
 import TrackCard from "../track/trackCard";
 import { Spinner } from "../ui/spinner";
 
-async function fetchUserTracksPage(
+async function fetchTracksPage(
   userContext: IUserContext,
-  userId: number,
-  liked: boolean,
+  endpoint: string,
   lastId?: number,
 ) {
-  const endpoint = liked ? userLikedTracksEndpoint : userTracksEndpoint;
-  const response = await userContext.protectedFetch(endpoint(userId, lastId), {
+  const response = await userContext.protectedFetch(withCursor(endpoint, lastId), {
     method: "GET",
   });
   if (isRequestError(response)) {
@@ -26,11 +23,11 @@ async function fetchUserTracksPage(
 }
 
 interface Props {
-  profile: BasicUserData;
-  liked?: boolean;
+  endpoint: string;
+  emptyText: string;
 }
 
-function UserTracks({ profile, liked = false }: Props) {
+function UserTracks({ endpoint, emptyText }: Props) {
   const userContext = useContext(UserContext);
   const [tracks, setTracks] = useState<BasicTrackData[]>([]);
   const [lastId, setLastId] = useState<number | null>(null);
@@ -42,16 +39,16 @@ function UserTracks({ profile, liked = false }: Props) {
   useEffect(() => {
     (async () => {
       try {
-        const data = await fetchUserTracksPage(userContext, profile.userId, liked);
+        const data = await fetchTracksPage(userContext, endpoint);
         setTracks(data.tracks);
         setLastId(data.lastId);
       } catch {
-        setError("Unable to load this user's tracks.");
+        setError("Unable to load tracks.");
       } finally {
         setIsLoading(false);
       }
     })();
-  }, [userContext, profile.userId, liked]);
+  }, [userContext, endpoint]);
 
   useEffect(() => {
     const endOfList = endOfListRef.current;
@@ -67,7 +64,7 @@ function UserTracks({ profile, liked = false }: Props) {
       (async () => {
         setIsLoadingNextPage(true);
         try {
-          const data = await fetchUserTracksPage(userContext, profile.userId, liked, lastId);
+          const data = await fetchTracksPage(userContext, endpoint, lastId);
           setTracks(currentTracks => [...currentTracks, ...data.tracks]);
           setLastId(data.lastId);
           setError(null);
@@ -80,7 +77,7 @@ function UserTracks({ profile, liked = false }: Props) {
     });
     observer.observe(endOfList);
     return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, lastId, userContext, profile.userId, liked]);
+  }, [isLoading, isLoadingNextPage, lastId, userContext, endpoint]);
 
   const removeTrack = (trackId: number) => {
     setTracks(currentTracks => currentTracks.filter(item => item.id !== trackId));
@@ -95,15 +92,17 @@ function UserTracks({ profile, liked = false }: Props) {
       {error && <p className="text-sm text-destructive">{error}</p>}
       {tracks.length === 0 && !error ? (
         <p>
-          {liked ?
-            `${profile.username} hasn't liked any tracks yet` :
-            `${profile.username} hasn't uploaded any tracks yet`}
+          {emptyText}
         </p>
       ) : (
         <>
           <div className="flex flex-col divide-y">
-            {tracks.map(item => (
-              <TrackCard key={item.id} track={item} onDeleted={() => removeTrack(item.id)} />
+            {tracks.map((item, i) => (
+              <TrackCard
+                key={`${item.id}-${i}`}
+                track={item}
+                onDeleted={() => removeTrack(item.id)}
+              />
             ))}
           </div>
           <div ref={endOfListRef} className="flex min-h-8 w-full justify-center">

@@ -1,4 +1,5 @@
 import UserTracks from "@/components/user/userTracks";
+import { userTracksEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
 import { FullUserData } from "@/types/user/profile";
 import { notFound } from "next/navigation";
@@ -11,7 +12,12 @@ async function UserProfileTracksPage({ params }: { params: Promise<{ userId: num
   }
   const profile: FullUserData = await res.json();
 
-  return <UserTracks profile={profile} />;
+  return (
+    <UserTracks
+      endpoint={userTracksEndpoint(profile.userId)}
+      emptyText={`${profile.username} hasn't uploaded any tracks yet`}
+    />
+  );
 }
 
 export default UserProfileTracksPage;

@@ -1,15 +1,16 @@
 "use client";
 
+import { togglePlaylistLikeEndpoint } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
+import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
-import { formatTotalDuration } from "@/lib/units";
-import { formatCompactCount } from "@/lib/utils";
-import type { BasicPlaylistData } from "@/types/playlist/playlist";
+import { isRequestError } from "@/lib/error";
+import type { BasicPlaylistData, PlaylistLikeData } from "@/types/playlist/playlist";
 import Link from "next/link";
-import { Heart } from "phosphor-react";
 import { useContext, useState } from "react";
 import PlayableThumbnail from "../playableThumbnail";
 import PrivateBadge from "../privateBadge";
+import PlaylistActionsRow from "../playlist/playlistActionsRow";
 import PlaylistMenu from "../playlist/playlistMenu";
 import UserChip from "./userChip";
 
@@ -20,16 +21,34 @@ interface Props {
 
 function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
   const userContext = useContext(UserContext);
+  const toastContext = useContext(ToastContext);
   const { currentPlaylistId, isPlaying, playPlaylist, togglePlay } = useContext(PlayerContext);
   const [playlist, setPlaylist] = useState(initialPlaylist);
   const isCurrent = currentPlaylistId === playlist.id;
   const isOwner = !!playlist.uploader && userContext.user?.userId === playlist.uploader.userId;
 
+  const handleLike = async () => {
+    const response = await userContext.protectedFetch(togglePlaylistLikeEndpoint(playlist.id), {
+      method: "PATCH",
+    });
+    if (isRequestError(response)) {
+      toastContext.show({ title: "Failed to like playlist", type: "error" });
+      return;
+    }
+
+    const { isLiked }: PlaylistLikeData = await response.json();
+    setPlaylist(currentPlaylist => ({
+      ...currentPlaylist,
+      isLiked,
+      likeCount: currentPlaylist.likeCount + Number(isLiked) - Number(currentPlaylist.isLiked),
+    }));
+  };
+
   return (
     <div className="w-full py-3 md:py-4">
-      <div className="flex w-full min-w-0 items-start gap-3 md:gap-4">
+      <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 md:grid-rows-[auto_1fr] md:gap-x-4">
         <PlayableThumbnail
-          className="size-20 md:size-32"
+          className="size-20 md:row-span-2 md:size-32"
           thumbnailUrl={playlist.thumbnailUrl}
           alt="playlist thumbnail"
           emptyAlt="empty playlist thumbnail"
@@ -38,7 +57,7 @@ function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
           onPlay={() => (isCurrent ? togglePlay() : void playPlaylist(playlist.id))}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href={`/playlist/${playlist.id}`}
@@ -62,15 +81,16 @@ function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
             <UserChip profile={playlist.uploader} /> :
             <span className="text-sm text-foreground/50">Failed to get user</span>
           }
-          <span className="flex items-center gap-1 text-sm text-foreground/70">
-            {playlist.tracksCount} tracks
-            {" • "}
-            {formatTotalDuration(playlist.totalDurationSeconds)}
-            {" • "}
-            <Heart />
-            {formatCompactCount(playlist.likeCount)}
-          </span>
         </div>
+
+        <PlaylistActionsRow
+          className="col-span-2 md:col-span-1 md:self-end"
+          tracksCount={playlist.tracksCount}
+          totalDurationSeconds={playlist.totalDurationSeconds}
+          isLiked={playlist.isLiked}
+          likeCount={playlist.likeCount}
+          onLike={handleLike}
+        />
       </div>
     </div>
   );

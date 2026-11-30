@@ -1,4 +1,4 @@
-const withCursor = (path: string, lastId?: number) =>
+export const withCursor = (path: string, lastId?: number) =>
         `${path}${lastId === undefined ? '' : `?lastId=${lastId}`}`;
 
 const authBase = '/api/auth';
@@ -41,6 +41,8 @@ export const userTracksEndpoint = (userId: number, lastId?: number) =>
         withCursor(`${tracksBase}/user/${userId}`, lastId);
 export const userLikedTracksEndpoint = (userId: number, lastId?: number) =>
         withCursor(`${tracksBase}/user/${userId}/liked`, lastId);
+export const userListeningHistoryEndpoint = (userId: number, lastId?: number) =>
+        withCursor(`${tracksBase}/listening-history/${userId}`, lastId);
 export const updateTrackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
 export const deleteTrackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
 export const requestUploadTrackAudioEndpoint = (trackId: number) =>

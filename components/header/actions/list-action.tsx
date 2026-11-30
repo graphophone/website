@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { UserContext } from '@/context/userContext'
 import { useRouter } from 'next/navigation'
-import { ChatCircle, List, MusicNote, Playlist, SignOut, ThumbsUp, UsersThree } from 'phosphor-react'
+import { ChatCircle, ClockCounterClockwise, List, MusicNote, Playlist, SignOut, ThumbsUp, UsersThree } from 'phosphor-react'
 import React, { useContext } from 'react'
 
 export function ListAction() {
@@ -37,6 +37,10 @@ export function ListAction() {
           <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/likes`)}>
             <ThumbsUp weight="fill" />
             <span className="text-sm">Liked</span>
+          </ListActionItem>
+          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/listening-history`)}>
+            <ClockCounterClockwise weight="fill" />
+            <span className="text-sm">Listening history</span>
           </ListActionItem>
           <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/playlists`)}>
             <Playlist weight="fill" />

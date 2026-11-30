@@ -4,6 +4,7 @@ import { useContext } from "react"
 import { useRouter } from "next/navigation"
 import {
     ChatCircle,
+    ClockCounterClockwise,
     DotsThree,
     MusicNote,
     Playlist,
@@ -50,6 +51,10 @@ function MobileMoreActions() {
                     <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/likes`)}>
                         <ThumbsUp size={20} weight="fill" />
                         Liked
+                    </MobileMenuButton>
+                    <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/listening-history`)}>
+                        <ClockCounterClockwise size={20} weight="fill" />
+                        Listening history
                     </MobileMenuButton>
                     <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/playlists`)}>
                         <Playlist size={20} weight="fill" />
