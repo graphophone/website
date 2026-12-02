@@ -4,14 +4,16 @@ import { BasicUserData } from '@/types/user/profile'
 import S3Image from '../s3Image'
 import Image from 'next/image'
 import Link from 'next/link'
+import { cn } from '@/lib/utils'
 
 interface Props {
   profile: BasicUserData;
+  className?: string;
 }
 
-function UserChip({ profile }: Props) {
+function UserChip({ profile, className }: Props) {
   return (
-    <div className="w-fit flex items-center gap-2">
+    <div className={cn("w-fit flex items-center gap-2", className)}>
       <Link href={`/user/${profile.userId}`}>
         <div className="flex justify-center items-center rounded-[6px] overflow-clip relative w-8 h-8">
           { profile.avatarUrl ?

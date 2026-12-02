@@ -16,6 +16,8 @@ export interface IPlayerContext {
   duration: number;
   hasNextTrack: boolean;
   hasPreviousTrack: boolean;
+  nextTrack: BasicTrackData | null;
+  previousTrack: BasicTrackData | null;
   playTrack: (track: BasicTrackData) => Promise<void>;
   playPlaylist: (playlistId: number, startTrackId?: number) => Promise<void>;
   pauseTrack: () => void;
@@ -34,6 +36,8 @@ export const PlayerContext = createContext<IPlayerContext>({
   duration: 0,
   hasNextTrack: false,
   hasPreviousTrack: false,
+  nextTrack: null,
+  previousTrack: null,
   playTrack: () => {
     throw new Error("Function not implemented.");
   },
@@ -104,6 +108,8 @@ export function PlayerContextProvider({
   const [duration, setDuration] = useState(0);
   const hasNextTrack = queueIndex + 1 < queue.length || (currentPlaylistId !== null && queueLastId !== null);
   const hasPreviousTrack = queueIndex > 0;
+  const nextTrack = queue[queueIndex + 1] ?? null;
+  const previousTrack = queue[queueIndex - 1] ?? null;
 
   const destroyHls = () => {
     hlsRef.current?.destroy();
@@ -385,6 +391,8 @@ export function PlayerContextProvider({
         duration,
         hasNextTrack,
         hasPreviousTrack,
+        nextTrack,
+        previousTrack,
         playTrack,
         playPlaylist,
         pauseTrack,

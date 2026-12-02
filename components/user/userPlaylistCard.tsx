@@ -13,6 +13,7 @@ import PrivateBadge from "../privateBadge";
 import PlaylistActionsRow from "../playlist/playlistActionsRow";
 import PlaylistMenu from "../playlist/playlistMenu";
 import UserChip from "./userChip";
+import UsernameLink from "./usernameLink";
 
 interface Props {
   playlist: BasicPlaylistData;
@@ -46,9 +47,9 @@ function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
 
   return (
     <div className="w-full py-3 md:py-4">
-      <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 md:grid-rows-[auto_1fr] md:gap-x-4">
+      <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-3 gap-y-1 md:gap-x-4 md:gap-y-2">
         <PlayableThumbnail
-          className="size-20 md:row-span-2 md:size-32"
+          className="row-span-2 size-20 md:size-32"
           thumbnailUrl={playlist.thumbnailUrl}
           alt="playlist thumbnail"
           emptyAlt="empty playlist thumbnail"
@@ -57,7 +58,7 @@ function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
           onPlay={() => (isCurrent ? togglePlay() : void playPlaylist(playlist.id))}
         />
 
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5 md:gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href={`/playlist/${playlist.id}`}
@@ -77,14 +78,18 @@ function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
               />
             )}
           </div>
-          {playlist.uploader ?
-            <UserChip profile={playlist.uploader} /> :
-            <span className="text-sm text-foreground/50">Failed to get user</span>
-          }
+          {playlist.uploader ? (
+            <>
+              <UsernameLink className="md:hidden" profile={playlist.uploader} />
+              <UserChip className="hidden md:flex" profile={playlist.uploader} />
+            </>
+          ) : (
+            <span className="text-xs text-foreground/50 md:text-sm">Failed to get user</span>
+          )}
         </div>
 
         <PlaylistActionsRow
-          className="col-span-2 md:col-span-1 md:self-end"
+          className="self-end"
           tracksCount={playlist.tracksCount}
           totalDurationSeconds={playlist.totalDurationSeconds}
           isLiked={playlist.isLiked}

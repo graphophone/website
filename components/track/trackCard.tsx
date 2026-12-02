@@ -13,6 +13,7 @@ import { Badge } from "../ui/badge";
 import PlayableThumbnail from "../playableThumbnail";
 import PrivateBadge from "../privateBadge";
 import UserChip from "../user/userChip";
+import UsernameLink from "../user/usernameLink";
 import TrackMenu from "./trackMenu";
 import TrackActionsRow from "./trackActionsRow";
 import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
@@ -67,9 +68,9 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
 
   return (
     <div className="w-full py-3 md:py-4">
-      <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 md:grid-rows-[auto_1fr] md:gap-x-4">
+      <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-3 gap-y-1 md:gap-x-4 md:gap-y-2">
         <PlayableThumbnail
-          className="size-20 md:row-span-2 md:size-32"
+          className="row-span-2 size-20 md:size-32"
           thumbnailUrl={trackData.thumbnailUrl}
           alt="track thumbnail"
           emptyAlt="empty track thumbnail"
@@ -78,7 +79,7 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
           onPlay={handlePlay}
         />
 
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5 md:gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href={`/tracks/${trackData.id}`}
@@ -105,15 +106,19 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
               {menuItems}
             </TrackMenu>
           </div>
-          {trackData.uploader ?
-            <UserChip profile={trackData.uploader} /> :
-            <span className="text-sm text-foreground/50">Failed to get user</span>
-          }
+          {trackData.uploader ? (
+            <>
+              <UsernameLink className="md:hidden" profile={trackData.uploader} />
+              <UserChip className="hidden md:flex" profile={trackData.uploader} />
+            </>
+          ) : (
+            <span className="text-xs text-foreground/50 md:text-sm">Failed to get user</span>
+          )}
         </div>
 
         {isUploaded && (
           <TrackActionsRow
-            className="col-span-2 md:col-span-1 md:self-end"
+            className="self-end"
             durationSeconds={trackData.durationSeconds}
             isLiked={trackData.isLiked}
             playCount={trackData.playCount}
