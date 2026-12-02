@@ -27,6 +27,8 @@ function AudioPlayer() {
     isPlaying,
     currentTime,
     duration,
+    hasNextTrack,
+    hasPreviousTrack,
     togglePlay,
     seek,
     playNextTrack,
@@ -115,6 +117,7 @@ function AudioPlayer() {
           size="icon"
           className="hidden cursor-pointer text-foreground md:col-start-2 md:row-start-2 md:inline-flex"
           aria-label="Previous track"
+          disabled={!hasPreviousTrack}
           onClick={playPreviousTrack}
         >
           <SkipBack />
@@ -133,6 +136,7 @@ function AudioPlayer() {
           size="icon"
           className="hidden cursor-pointer text-foreground md:col-start-4 md:row-start-2 md:inline-flex"
           aria-label="Next track"
+          disabled={!hasNextTrack}
           onClick={playNextTrack}
         >
           <SkipForward />

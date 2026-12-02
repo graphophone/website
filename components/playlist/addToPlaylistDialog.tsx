@@ -1,15 +1,15 @@
 "use client";
 
-import { togglePlaylistTrackEndpoint, userPlaylistsEndpoint } from "@/constants/api";
+import { playlistsForTrackEndpoint, togglePlaylistTrackEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
-import { UserContext } from "@/context/userContext";
+import { UserContext, type IUserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import type { PlaylistForm } from "@/types/playlist/forms";
-import type { BasicPlaylistData, BasicPlaylistPage, PlaylistMembershipData } from "@/types/playlist/playlist";
+import type { PlaylistForTrackData, PlaylistMembershipData } from "@/types/playlist/playlist";
 import { toIsVisible } from "@/types/visibility/visibility";
 import Image from "next/image";
-import { Lock, Plus } from "phosphor-react";
-import { useContext, useEffect, useRef, useState } from "react";
+import { Check, Lock, Plus } from "phosphor-react";
+import { useContext, useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
@@ -19,20 +19,25 @@ import CreatePlaylistDialog from "./createPlaylistDialog";
 
 const playlistsTexts = {
   loadError: "Unable to load your playlists.",
-  loadMoreError: "Unable to load more playlists.",
   empty: "You don't have any playlists yet.",
   notFound: "No playlists found.",
   loggedOut: "Log in to add tracks to your playlists.",
 };
 
-async function fetchMyPlaylistsPage(userId: number, lastId?: number) {
-  const response = await fetch(userPlaylistsEndpoint(userId, lastId), {
+const searchDebounceMs = 300;
+
+async function fetchPlaylistsForTrack(
+  userContext: IUserContext,
+  trackId: number,
+  searchToken: string,
+) {
+  const response = await userContext.protectedFetch(playlistsForTrackEndpoint(trackId, searchToken), {
     method: "GET",
   });
   if (isRequestError(response)) {
     throw new Error();
   }
-  return await response.json() as BasicPlaylistPage;
+  return await response.json() as PlaylistForTrackData[];
 }
 
 interface Props {
@@ -44,69 +49,53 @@ interface Props {
 function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [playlists, setPlaylists] = useState<BasicPlaylistData[]>([]);
-  const [lastId, setLastId] = useState<number | null>(null);
+  const [playlists, setPlaylists] = useState<PlaylistForTrackData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [togglingPlaylistId, setTogglingPlaylistId] = useState<number | null>(null);
   const [isCreatePlaylistOpen, setIsCreatePlaylistOpen] = useState(false);
-  const endOfListRef = useRef<HTMLDivElement>(null);
   const userId = userContext.user?.userId;
-  const searchToken = search.trim().toLowerCase();
-  // replace with the backend search once it exists
-  const visiblePlaylists = playlists.filter(item => item.name.toLowerCase().includes(searchToken));
+  const searchToken = search.trim();
 
   useEffect(() => {
     if (!isOpen || userId === undefined) {
       return;
     }
 
-    (async () => {
+    let isCancelled = false;
+    const timeout = setTimeout(async () => {
       setIsLoading(true);
-      setSearch("");
       try {
-        const data = await fetchMyPlaylistsPage(userId);
-        setPlaylists(data.playlists);
-        setLastId(data.lastId);
-        setError(null);
-      } catch {
-        setError(playlistsTexts.loadError);
-      } finally {
-        setIsLoading(false);
-      }
-    })();
-  }, [isOpen, userId]);
-
-  useEffect(() => {
-    const endOfList = endOfListRef.current;
-    if (!endOfList || userId === undefined) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting || isLoading || isLoadingNextPage || lastId === null) {
-        return;
-      }
-
-      (async () => {
-        setIsLoadingNextPage(true);
-        try {
-          const data = await fetchMyPlaylistsPage(userId, lastId);
-          setPlaylists(currentPlaylists => [...currentPlaylists, ...data.playlists]);
-          setLastId(data.lastId);
+        const data = await fetchPlaylistsForTrack(userContext, Number(trackId), searchToken);
+        if (!isCancelled) {
+          setPlaylists(data);
           setError(null);
-        } catch {
-          setError(playlistsTexts.loadMoreError);
-        } finally {
-          setIsLoadingNextPage(false);
         }
-      })();
-    });
-    observer.observe(endOfList);
-    return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, lastId, userId]);
+      } catch {
+        if (!isCancelled) {
+          setError(playlistsTexts.loadError);
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    }, searchDebounceMs);
+
+    return () => {
+      isCancelled = true;
+      clearTimeout(timeout);
+    };
+  }, [userContext, isOpen, userId, trackId, searchToken]);
+
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      setSearch("");
+      setIsLoading(true);
+    }
+    onOpenChange(open);
+  };
 
   const handleToggle = async (playlistId: number) => {
     setTogglingPlaylistId(playlistId);
@@ -121,7 +110,9 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
       return;
     }
     const { isAdded }: PlaylistMembershipData = await response.json();
-    // show whether the track is in each playlist once the backend returns it
+    setPlaylists(currentPlaylists => currentPlaylists.map(item =>
+      item.id === playlistId ? { ...item, isAdded } : item
+    ));
     toastContext.show({
       title: isAdded ? "Added to playlist" : "Removed from playlist",
       type: "success",
@@ -133,19 +124,15 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
       {
         id: playlistId,
         name: data.name,
-        uploader: userContext.user,
-        tracksCount: 0,
-        totalDurationSeconds: 0,
-        likeCount: 0,
-        isLiked: false,
         isVisible: toIsVisible(data.visibility),
+        isAdded: false,
       },
       ...currentPlaylists,
     ]);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add to playlist</DialogTitle>
@@ -163,40 +150,36 @@ function AddToPlaylistDialog({ trackId, isOpen, onOpenChange }: Props) {
               <div className="flex w-full justify-center"><Spinner className="size-8" /></div> :
               <div className="flex max-h-72 flex-col overflow-y-auto">
                 {error && <p className="text-sm text-destructive">{error}</p>}
-                {visiblePlaylists.length === 0 && !error ? (
+                {playlists.length === 0 && !error ? (
                   <p className="text-sm text-foreground">
                     {searchToken ? playlistsTexts.notFound : playlistsTexts.empty}
                   </p>
                 ) : (
-                  <>
-                    {visiblePlaylists.map(item => (
-                      <Button
-                        key={item.id}
-                        variant="ghost"
-                        className="h-auto w-full cursor-pointer justify-start gap-3 py-2 text-foreground"
-                        disabled={togglingPlaylistId === item.id}
-                        onClick={() => handleToggle(item.id)}
-                      >
-                        <div className="relative size-10 shrink-0 overflow-clip rounded-[6px]">
-                          {item.thumbnailUrl ? (
-                            <S3Image
-                              src={item.thumbnailUrl}
-                              alt="playlist thumbnail"
-                              fill={true}
-                              style={{ objectFit: "cover" }}
-                            />
-                          ) : (
-                            <Image src="/images/empty_thumbnail.png" fill={true} alt="empty playlist thumbnail" />
-                          )}
-                        </div>
-                        <span className="min-w-0 truncate text-sm" title={item.name}>{item.name}</span>
-                        {!item.isVisible && <Lock className="shrink-0" aria-label="Private" />}
-                      </Button>
-                    ))}
-                    <div ref={endOfListRef} className="flex min-h-8 w-full justify-center">
-                      {isLoadingNextPage && <Spinner className="size-6" />}
-                    </div>
-                  </>
+                  playlists.map(item => (
+                    <Button
+                      key={item.id}
+                      variant="ghost"
+                      className="h-auto w-full cursor-pointer justify-start gap-3 py-2 text-foreground"
+                      disabled={togglingPlaylistId === item.id}
+                      onClick={() => handleToggle(item.id)}
+                    >
+                      <div className="relative size-10 shrink-0 overflow-clip rounded-[6px]">
+                        {item.thumbnailUrl ? (
+                          <S3Image
+                            src={item.thumbnailUrl}
+                            alt="playlist thumbnail"
+                            fill={true}
+                            style={{ objectFit: "cover" }}
+                          />
+                        ) : (
+                          <Image src="/images/empty_thumbnail.png" fill={true} alt="empty playlist thumbnail" />
+                        )}
+                      </div>
+                      <span className="min-w-0 truncate text-sm" title={item.name}>{item.name}</span>
+                      {!item.isVisible && <Lock className="shrink-0" aria-label="Private" />}
+                      {item.isAdded && <Check className="ml-auto shrink-0" aria-label="Added" />}
+                    </Button>
+                  ))
                 )}
               </div>
             }

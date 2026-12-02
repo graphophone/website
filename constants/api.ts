@@ -74,3 +74,5 @@ export const playlistTracksEndpoint = (playlistId: number, lastId?: number) =>
         withCursor(`${playlistsBase}/${playlistId}/tracks`, lastId);
 export const togglePlaylistLikeEndpoint = (playlistId: number) =>
         `${playlistsBase}/${playlistId}/like`;
+export const playlistsForTrackEndpoint = (trackId: number, searchToken: string) =>
+        `${playlistsBase}/for-track/${trackId}?searchToken=${encodeURIComponent(searchToken)}`;

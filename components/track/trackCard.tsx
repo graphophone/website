@@ -19,13 +19,14 @@ import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
 
 interface Props {
   track: BasicTrackData;
+  playlistId?: number;
   onDeleted: () => void;
   menuItems?: React.ReactNode;
 }
 
-function TrackCard({ track, onDeleted, menuItems }: Props) {
+function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
   const userContext = useContext(UserContext);
-  const { currentTrack, isPlaying, playTrack, togglePlay } = useContext(PlayerContext);
+  const { currentTrack, isPlaying, playTrack, playPlaylist, togglePlay } = useContext(PlayerContext);
   const toastContext = useContext(ToastContext);
   const [trackData, setTrackData] = useState(track);
   const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
@@ -39,7 +40,12 @@ function TrackCard({ track, onDeleted, menuItems }: Props) {
       return;
     }
 
-    void playTrack(trackData);
+    if (playlistId === undefined) {
+      void playTrack(trackData);
+      return;
+    }
+
+    void playPlaylist(playlistId, trackData.id);
   };
 
   const handleLike = async () => {

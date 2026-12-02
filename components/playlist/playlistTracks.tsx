@@ -119,6 +119,7 @@ function PlaylistTracks({ playlistId, isOwner }: { playlistId: number; isOwner: 
               <TrackCard
                 key={item.id}
                 track={item}
+                playlistId={playlistId}
                 onDeleted={() => removeTrack(item.id)}
                 menuItems={isOwner && (
                   <DropdownMenuItem variant="destructive" onClick={() => handleRemoveFromPlaylist(item)}>

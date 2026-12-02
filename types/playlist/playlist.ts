@@ -27,6 +27,14 @@ export interface PlaylistMembershipData {
     isAdded: boolean;
 }
 
+export interface PlaylistForTrackData {
+    id: number;
+    name: string;
+    thumbnailUrl?: string;
+    isVisible: boolean;
+    isAdded: boolean;
+}
+
 export interface PlaylistLikeData {
     isLiked: boolean;
 }
