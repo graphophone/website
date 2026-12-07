@@ -1,6 +1,9 @@
 export const withCursor = (path: string, lastId?: number) =>
         `${path}${lastId === undefined ? '' : `?lastId=${lastId}`}`;
 
+const withSearch = (path: string, searchToken: string, limit: number, lastId?: number) =>
+        `${path}?searchToken=${encodeURIComponent(searchToken)}&limit=${limit}${lastId === undefined ? '' : `&lastId=${lastId}`}`;
+
 const authBase = '/api/auth';
 export const loginEndpoint = `${authBase}/login`;
 export const signUpEndpoint = `${authBase}/sign-up`;
@@ -24,6 +27,8 @@ export const userFollowersEndpoint = (userId: number, pageNumber: number) =>
 export const userFollowingsEndpoint = (userId: number, pageNumber: number) =>
         `${userBase}/${userId}/followings?pageNumber=${pageNumber}`;
 export const updatePasswordEndpoint = `${userBase}/me/password`;
+export const searchUsersEndpoint = (searchToken: string, limit: number, lastId?: number) =>
+        withSearch(`${userBase}/search`, searchToken, limit, lastId);
 
 const categoriesBase = '/api/categories';
 export const searchCategoriesEndpoint = `${categoriesBase}`;
@@ -51,6 +56,8 @@ export const notifyUploadTrackAudioEndpoint = (trackId: number) =>
         `${tracksBase}/notify-upload-audio/${trackId}`;
 export const requestTrackPlayEndpoint = (trackId: number) => `${tracksBase}/${trackId}/play`;
 export const toggleTrackLikeEndpoint = (trackId: number) => `${tracksBase}/${trackId}/like`;
+export const searchTracksEndpoint = (searchToken: string, limit: number, lastId?: number) =>
+        withSearch(`${tracksBase}/search`, searchToken, limit, lastId);
 
 const commentsBase = '/api/comments';
 export const createCommentEndpoint = `${commentsBase}/`;
@@ -76,3 +83,5 @@ export const togglePlaylistLikeEndpoint = (playlistId: number) =>
         `${playlistsBase}/${playlistId}/like`;
 export const playlistsForTrackEndpoint = (trackId: number, searchToken: string) =>
         `${playlistsBase}/for-track/${trackId}?searchToken=${encodeURIComponent(searchToken)}`;
+export const searchPlaylistsEndpoint = (searchToken: string, limit: number, lastId?: number) =>
+        withSearch(`${playlistsBase}/search`, searchToken, limit, lastId);

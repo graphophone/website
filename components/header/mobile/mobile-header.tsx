@@ -14,7 +14,14 @@ function MobileHeader() {
             </Link>
 
             <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" className="cursor-pointer" aria-label="Search">
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="cursor-pointer"
+                    aria-label="Search"
+                    nativeButton={false}
+                    render={<Link href="/search" />}
+                >
                     <MagnifyingGlass size={20} color="var(--foreground)" />
                 </Button>
 
