@@ -50,7 +50,6 @@ function SearchPageInput({ searchToken }: { searchToken: string }) {
         type="search"
         value={search}
         onChange={event => setSearch(event.target.value)}
-        autoFocus={!searchToken}
         placeholder="Search tracks, playlists and users"
         aria-label="Search"
         className="placeholder:text-foreground/50"

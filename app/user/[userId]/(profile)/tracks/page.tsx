@@ -1,3 +1,5 @@
+import ProfileSection from "@/components/user/profileSection";
+import UploadTrackButton from "@/components/user/uploadTrackButton";
 import UserTracks from "@/components/user/userTracks";
 import { userTracksEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
@@ -13,10 +15,12 @@ async function UserProfileTracksPage({ params }: { params: Promise<{ userId: num
   const profile: FullUserData = await res.json();
 
   return (
-    <UserTracks
-      endpoint={userTracksEndpoint(profile.userId)}
-      emptyText={`${profile.username} hasn't uploaded any tracks yet`}
-    />
+    <ProfileSection title="Tracks" actions={<UploadTrackButton userId={profile.userId} />}>
+      <UserTracks
+        endpoint={userTracksEndpoint(profile.userId)}
+        emptyText={`${profile.username} hasn't uploaded any tracks yet`}
+      />
+    </ProfileSection>
   );
 }
 

@@ -4,6 +4,7 @@ import type { BasicUserData } from "@/types/user/profile";
 import { useState } from "react";
 import { userLikedTracksEndpoint } from "@/constants/api";
 import { Button } from "../ui/button";
+import ProfileSection from "./profileSection";
 import UserPlaylists from "./userPlaylists";
 import UserTracks from "./userTracks";
 
@@ -18,19 +19,20 @@ function UserLikes({ profile }: { profile: BasicUserData }) {
   const [currentTab, setCurrentTab] = useState<LikesTab>("tracks");
 
   return (
-    <div className="flex w-full flex-col gap-2">
-      <div className="flex gap-2">
-        {likesTabs.map(tab => (
-          <Button
-            key={tab.value}
-            className="cursor-pointer"
-            variant={currentTab === tab.value ? "default" : "outline"}
-            onClick={() => setCurrentTab(tab.value)}
-          >
-            {tab.label}
-          </Button>
-        ))}
-      </div>
+    <ProfileSection
+      title="Likes"
+      actions={likesTabs.map(tab => (
+        <Button
+          key={tab.value}
+          size="lg"
+          className="cursor-pointer"
+          variant={currentTab === tab.value ? "default" : "outline"}
+          onClick={() => setCurrentTab(tab.value)}
+        >
+          {tab.label}
+        </Button>
+      ))}
+    >
       {currentTab === "tracks" ?
         (
           <UserTracks
@@ -40,7 +42,7 @@ function UserLikes({ profile }: { profile: BasicUserData }) {
         ) :
         <UserPlaylists profile={profile} liked={true} />
       }
-    </div>
+    </ProfileSection>
   );
 }
 

@@ -1,5 +1,4 @@
-import UserTracks from "@/components/user/userTracks";
-import { userListeningHistoryEndpoint } from "@/constants/api";
+import UserListeningHistory from "@/components/user/userListeningHistory";
 import { isRequestError } from "@/lib/error";
 import { FullUserData } from "@/types/user/profile";
 import { notFound } from "next/navigation";
@@ -12,12 +11,7 @@ async function UserProfileListeningHistoryPage({ params }: { params: Promise<{ u
   }
   const profile: FullUserData = await res.json();
 
-  return (
-    <UserTracks
-      endpoint={userListeningHistoryEndpoint(profile.userId)}
-      emptyText={`${profile.username} hasn't listened to any tracks yet`}
-    />
-  );
+  return <UserListeningHistory profile={profile} />;
 }
 
 export default UserProfileListeningHistoryPage;

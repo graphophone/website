@@ -1,3 +1,4 @@
+import ProfileSection from "@/components/user/profileSection";
 import UserComments from "@/components/user/userComments";
 import { isRequestError } from "@/lib/error";
 import { FullUserData } from "@/types/user/profile";
@@ -11,7 +12,11 @@ async function UserProfileCommentsPage({ params }: { params: Promise<{ userId: n
   }
   const profile: FullUserData = await res.json();
 
-  return <UserComments profile={profile} />;
+  return (
+    <ProfileSection title="Comments">
+      <UserComments profile={profile} />
+    </ProfileSection>
+  );
 }
 
 export default UserProfileCommentsPage;

@@ -1,21 +1,37 @@
 "use client"
 
 import { useContext } from "react"
-import { BellSimple, MusicNote, Playlist, SignIn, UserPlus } from "phosphor-react"
+import { useRouter } from "next/navigation"
+import {
+    ChatCircle,
+    ClockCounterClockwise,
+    MusicNote,
+    Playlist,
+    SignIn,
+    SignOut,
+    ThumbsUp,
+    UserPlus,
+    UsersThree,
+} from "phosphor-react"
 import { UserContext } from "@/context/userContext"
 import { Spinner } from "@/components/ui/spinner"
 import MobileMenuLink from "./mobile-menu-link"
 import MobileMenuButton from "./mobile-menu-button"
 import MobileProfileLink from "./mobile-profile-link"
 import MobileThemeSwitch from "./mobile-theme-switch"
-import MobileMoreActions from "./mobile-more-actions"
 
-interface Props {
-    onCreatePlaylist: () => void
-}
-
-function MobileMenuEntries({ onCreatePlaylist }: Props) {
+function MobileMenuEntries() {
+    const router = useRouter()
     const userContext = useContext(UserContext)
+
+    const handleLogout = async () => {
+        const status = await userContext.logout()
+        if (status === 200) {
+            router.push("/")
+        } else {
+            console.log("Failed to logout")
+        }
+    }
 
     if (userContext.isLoading) {
         return (
@@ -44,20 +60,37 @@ function MobileMenuEntries({ onCreatePlaylist }: Props) {
     return (
         <>
             <MobileProfileLink user={userContext.user} />
-            <MobileMenuLink href="/upload-track">
+            <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/tracks`)}>
                 <MusicNote size={20} weight="fill" />
-                Upload track
-            </MobileMenuLink>
-            <MobileMenuButton onClick={onCreatePlaylist}>
-                <Playlist size={20} weight="fill" />
-                Create playlist
+                Uploads
             </MobileMenuButton>
-            <MobileMenuLink href="/notifications">
-                <BellSimple size={20} weight="fill" />
-                Notifications
-            </MobileMenuLink>
+            <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/likes`)}>
+                <ThumbsUp size={20} weight="fill" />
+                Liked
+            </MobileMenuButton>
+            <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/listening-history`)}>
+                <ClockCounterClockwise size={20} weight="fill" />
+                Listening history
+            </MobileMenuButton>
+            <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/playlists`)}>
+                <Playlist size={20} weight="fill" />
+                Playlists
+            </MobileMenuButton>
+            <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/followers`)}>
+                <UsersThree size={20} weight="fill" />
+                Followers
+            </MobileMenuButton>
+            <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/comments`)}>
+                <ChatCircle size={20} weight="fill" />
+                Comments
+            </MobileMenuButton>
             <MobileThemeSwitch />
-            <MobileMoreActions />
+            <MobileMenuButton onClick={handleLogout}>
+                <span className="flex items-center gap-3 text-destructive">
+                    <SignOut size={20} />
+                    Logout
+                </span>
+            </MobileMenuButton>
         </>
     )
 }

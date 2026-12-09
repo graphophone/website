@@ -48,6 +48,7 @@ export const userLikedTracksEndpoint = (userId: number, lastId?: number) =>
         withCursor(`${tracksBase}/user/${userId}/liked`, lastId);
 export const userListeningHistoryEndpoint = (userId: number, lastId?: number) =>
         withCursor(`${tracksBase}/listening-history/${userId}`, lastId);
+export const clearListeningHistoryEndpoint = `${tracksBase}/listening-history`;
 export const updateTrackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
 export const deleteTrackEndpoint = (trackId: number) => `${tracksBase}/${trackId}`;
 export const requestUploadTrackAudioEndpoint = (trackId: number) =>

@@ -87,7 +87,7 @@ function AudioPlayer() {
   };
 
   return (
-    <div className="sticky bottom-0 z-50 md:px-[9vw]">
+    <div className="md:px-[9vw]">
       <div className="touch-pan-y overflow-hidden border-t bg-card shadow-sm" {...swipe.handlers}>
         <div
           className={cn("relative", swipe.isAnimating && "transition-transform duration-200 ease-out")}

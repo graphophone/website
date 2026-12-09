@@ -1,4 +1,4 @@
-import UserPlaylists from "@/components/user/userPlaylists";
+import UserPlaylistsSection from "@/components/user/userPlaylistsSection";
 import { isRequestError } from "@/lib/error";
 import { FullUserData } from "@/types/user/profile";
 import { notFound } from "next/navigation";
@@ -11,7 +11,7 @@ async function UserProfilePlaylistsPage({ params }: { params: Promise<{ userId: 
   }
   const profile: FullUserData = await res.json();
 
-  return <UserPlaylists profile={profile} />;
+  return <UserPlaylistsSection profile={profile} />;
 }
 
 export default UserProfilePlaylistsPage;

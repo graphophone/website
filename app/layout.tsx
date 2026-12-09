@@ -3,7 +3,8 @@ import { Open_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Header from "@/components/header/header";
-import MobileHeader from "@/components/header/mobile/mobile-header";
+import MobileNavigation from "@/components/header/mobile/mobile-navigation";
+import MobileBackButton from "@/components/header/mobile/mobile-back-button";
 import { UserContextProvider } from "@/context/userContext";
 import { ToastContextProvider } from "@/context/toastContext";
 import { AssetContextProvider } from "@/context/assetContext";
@@ -50,13 +51,16 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <div className="w-full h-max min-h-screen flex flex-col gap-4.5">
             <Header />
-            <MobileHeader />
+            <MobileBackButton />
 
             <div className="w-full grow md:px-[9vw] flex pb-4.5">
               {children}
             </div>
 
-            <AudioPlayer />
+            <div className="sticky bottom-0 z-50">
+              <AudioPlayer />
+              <MobileNavigation />
+            </div>
           </div>
         </ThemeProvider>
         </PlayerContextProvider>
