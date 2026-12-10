@@ -21,13 +21,22 @@ import ConfirmDialog from "../confirmDialog";
 interface Props {
   comment: CommentData;
   header: React.ReactNode;
+  isDateHidden?: boolean;
   isOwner: boolean;
   onUpdated: (content: string) => void;
   onLikeToggled: (isLiked: boolean) => void;
   onDeleted: () => void;
 }
 
-function CommentCard({ comment, header, isOwner, onUpdated, onLikeToggled, onDeleted }: Props) {
+function CommentCard({
+  comment,
+  header,
+  isDateHidden = false,
+  isOwner,
+  onUpdated,
+  onLikeToggled,
+  onDeleted,
+}: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const [isEditing, setIsEditing] = useState(false);
@@ -111,9 +120,11 @@ function CommentCard({ comment, header, isOwner, onUpdated, onLikeToggled, onDel
       <div className="flex items-center justify-between gap-2">
         {header}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-foreground/70">
-            {formatCreatedAt(comment.createdAt)}
-          </span>
+          {!isDateHidden && (
+            <span className="text-xs text-foreground/70">
+              {formatCreatedAt(comment.createdAt)}
+            </span>
+          )}
           <Button
             className="shrink-0 cursor-pointer text-foreground"
             variant="ghost"

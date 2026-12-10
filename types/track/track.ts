@@ -19,12 +19,12 @@ export interface BasicTrackData {
     isLiked: boolean;
     isVisible: boolean;
     uploader: BasicUserData | null;
+    createdAt: number;
 }
 
 export interface FullTrackData extends BasicTrackData {
     description?: string;
     categories: CategoryData[];
-    createdAt: number;
 }
 
 export interface BasicTrackPage {

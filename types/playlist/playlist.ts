@@ -11,6 +11,7 @@ export interface BasicPlaylistData {
     likeCount: number;
     isLiked: boolean;
     isVisible: boolean;
+    createdAt: number;
 }
 
 export interface BasicPlaylistPage {

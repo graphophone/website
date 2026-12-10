@@ -1,19 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface CursorPage<T, C> {
   items: T[];
   cursor: C | null;
 }
 
-export function useCursorList<T, C>(fetchPage: (cursor?: C) => Promise<CursorPage<T, C> | null>) {
+export function useCursorList<T, C = number>(fetchPage: (cursor?: C) => Promise<CursorPage<T, C> | null>) {
   const [items, setItems] = useState<T[]>([]);
   const [cursor, setCursor] = useState<C | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
   const [hasError, setHasError] = useState(false);
   const endOfListRef = useRef<HTMLDivElement>(null);
+  const listVersionRef = useRef(0);
+  const isEmpty = items.length === 0 && cursor === null && !hasError;
+
+  const replaceList = useCallback((page: CursorPage<T, C> | null) => {
+    listVersionRef.current++;
+    setHasError(page === null);
+    if (page !== null) {
+      setItems(page.items);
+      setCursor(page.cursor);
+    }
+  }, []);
 
   useEffect(() => {
     let isCancelled = false;
@@ -23,19 +34,14 @@ export function useCursorList<T, C>(fetchPage: (cursor?: C) => Promise<CursorPag
       if (isCancelled) {
         return;
       }
-      if (page === null) {
-        setHasError(true);
-      } else {
-        setItems(page.items);
-        setCursor(page.cursor);
-      }
+      replaceList(page);
       setIsLoading(false);
     })();
 
     return () => {
       isCancelled = true;
     };
-  }, [fetchPage]);
+  }, [fetchPage, replaceList]);
 
   useEffect(() => {
     const endOfList = endOfListRef.current;
@@ -50,13 +56,16 @@ export function useCursorList<T, C>(fetchPage: (cursor?: C) => Promise<CursorPag
       observer.disconnect();
 
       (async () => {
+        const listVersion = listVersionRef.current;
         setIsLoadingNextPage(true);
         const page = await fetchPage(cursor);
-        if (page === null) {
-          setHasError(true);
-        } else {
-          setItems(currentItems => [...currentItems, ...page.items]);
-          setCursor(page.cursor);
+        if (listVersion === listVersionRef.current) {
+          if (page === null) {
+            setHasError(true);
+          } else {
+            setItems(currentItems => [...currentItems, ...page.items]);
+            setCursor(page.cursor);
+          }
         }
         setIsLoadingNextPage(false);
       })();
@@ -65,5 +74,9 @@ export function useCursorList<T, C>(fetchPage: (cursor?: C) => Promise<CursorPag
     return () => observer.disconnect();
   }, [fetchPage, isLoading, isLoadingNextPage, hasError, cursor]);
 
-  return { items, setItems, isLoading, isLoadingNextPage, hasError, endOfListRef };
+  const reload = async () => {
+    replaceList(await fetchPage());
+  };
+
+  return { items, setItems, isLoading, isLoadingNextPage, hasError, isEmpty, endOfListRef, reload };
 }

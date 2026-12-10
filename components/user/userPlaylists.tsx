@@ -1,10 +1,11 @@
 "use client";
 
 import { userLikedPlaylistsEndpoint, userPlaylistsEndpoint } from "@/constants/api";
-import { isRequestError } from "@/lib/error";
-import type { BasicPlaylistData, BasicPlaylistPage } from "@/types/playlist/playlist";
+import { useCursorList } from "@/hooks/use-cursor-list";
+import { fetchPage, getPageSize } from "@/lib/pagination";
+import type { BasicPlaylistPage } from "@/types/playlist/playlist";
 import type { BasicUserData } from "@/types/user/profile";
-import { useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 import UserPlaylistCard from "./userPlaylistCard";
 import { Spinner } from "../ui/spinner";
 
@@ -13,72 +14,26 @@ const playlistsTexts = {
   loadMoreError: "Unable to load more playlists.",
 };
 
-async function fetchUserPlaylistsPage(userId: number, liked: boolean, lastId?: number) {
-  const endpoint = liked ? userLikedPlaylistsEndpoint : userPlaylistsEndpoint;
-  const response = await fetch(endpoint(userId, lastId), {
-    method: "GET",
-  });
-  if (isRequestError(response)) {
-    throw new Error();
-  }
-  return await response.json() as BasicPlaylistPage;
-}
-
 interface Props {
   profile: BasicUserData;
   liked?: boolean;
 }
 
 function UserPlaylists({ profile, liked = false }: Props) {
-  const [playlists, setPlaylists] = useState<BasicPlaylistData[]>([]);
-  const [lastId, setLastId] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const endOfListRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const data = await fetchUserPlaylistsPage(profile.userId, liked);
-        setPlaylists(data.playlists);
-        setLastId(data.lastId);
-      } catch {
-        setError(playlistsTexts.loadError);
-      } finally {
-        setIsLoading(false);
-      }
-    })();
+  const fetchPlaylists = useCallback(async (lastId?: number) => {
+    const endpoint = liked ? userLikedPlaylistsEndpoint : userPlaylistsEndpoint;
+    const page = await fetchPage<BasicPlaylistPage>(endpoint(profile.userId), { limit: getPageSize(), lastId });
+    return page && { items: page.playlists, cursor: page.lastId };
   }, [profile.userId, liked]);
-
-  useEffect(() => {
-    const endOfList = endOfListRef.current;
-    if (!endOfList) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting || isLoading || isLoadingNextPage || lastId === null) {
-        return;
-      }
-
-      (async () => {
-        setIsLoadingNextPage(true);
-        try {
-          const data = await fetchUserPlaylistsPage(profile.userId, liked, lastId);
-          setPlaylists(currentPlaylists => [...currentPlaylists, ...data.playlists]);
-          setLastId(data.lastId);
-          setError(null);
-        } catch {
-          setError(playlistsTexts.loadMoreError);
-        } finally {
-          setIsLoadingNextPage(false);
-        }
-      })();
-    });
-    observer.observe(endOfList);
-    return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, lastId, profile.userId, liked]);
+  const {
+    items: playlists,
+    setItems: setPlaylists,
+    isLoading,
+    isLoadingNextPage,
+    hasError,
+    isEmpty,
+    endOfListRef,
+  } = useCursorList(fetchPlaylists);
 
   const removePlaylist = (playlistId: number) => {
     setPlaylists(currentPlaylists => currentPlaylists.filter(item => item.id !== playlistId));
@@ -90,8 +45,12 @@ function UserPlaylists({ profile, liked = false }: Props) {
 
   return (
     <div className="flex w-full flex-col">
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {playlists.length === 0 && !error ? (
+      {hasError && (
+        <p className="text-sm text-destructive">
+          {playlists.length === 0 ? playlistsTexts.loadError : playlistsTexts.loadMoreError}
+        </p>
+      )}
+      {isEmpty ? (
         <p>
           {liked ?
             `${profile.username} hasn't liked any playlists yet` :

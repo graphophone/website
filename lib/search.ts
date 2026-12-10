@@ -9,48 +9,35 @@ import type {
   SearchUsersPage,
 } from "@/types/search/search";
 import type { BasicTrackPage } from "@/types/track/track";
-import { isRequestError } from "./error";
+import { fetchPage, getPageSize } from "./pagination";
 
 export const searchDebounceMs = 500;
 
 export const suggestionLimits: SearchLimits = { tracks: 3, playlists: 1, users: 1 };
 
-export const searchTabLimits: Record<SearchTab, SearchLimits> = {
-  all: { tracks: 10, users: 2, playlists: 2 },
-  tracks: { tracks: 10 },
-  playlists: { playlists: 10 },
-  users: { users: 10 },
-};
+const allTabLimits: SearchLimits = { tracks: 10, users: 2, playlists: 2 };
 
 const allTabShuffleTable = [0, 10, 1, 2, 12, 3, 4, 11, 5, 6, 13, 7, 8, 9];
 
-type SearchEndpoint = (searchToken: string, limit: number, lastId?: number) => string;
-
-function categoryEndpoint(
-  endpoint: SearchEndpoint,
-  searchToken: string,
-  limit?: number,
-  lastId?: number | null,
-) {
-  if (limit === undefined || lastId === null) {
-    return null;
-  }
-  return endpoint(searchToken, limit, lastId);
+export function getSearchLimits(tab: SearchTab): SearchLimits {
+  return tab === "all" ? allTabLimits : { [tab]: getPageSize() };
 }
 
 async function fetchCategoryPage<P extends { lastId: number | null }, T>(
-  endpoint: string | null,
+  endpoint: string,
+  searchToken: string,
+  limit: number | undefined,
+  lastId: number | null | undefined,
   getItems: (page: P) => T[],
 ) {
-  if (endpoint === null) {
-    return { items: [] as T[], lastId: null };
+  if (limit === undefined || lastId === null) {
+    return { items: [] as T[], lastId: null, hasError: false };
   }
-  const response = await fetch(endpoint, { method: "GET" }).catch(() => null);
-  if (response === null || isRequestError(response)) {
-    return null;
+  const page = await fetchPage<P>(endpoint, { searchToken, limit, lastId });
+  if (page === null) {
+    return { items: [] as T[], lastId, hasError: true };
   }
-  const page = await response.json() as P;
-  return { items: getItems(page), lastId: page.lastId };
+  return { items: getItems(page), lastId: page.lastId, hasError: false };
 }
 
 export async function fetchSearchPage(
@@ -64,19 +51,30 @@ export async function fetchSearchPage(
 
   const [tracks, users, playlists] = await Promise.all([
     fetchCategoryPage(
-      categoryEndpoint(searchTracksEndpoint, searchToken, limits.tracks, cursor?.tracks),
+      searchTracksEndpoint,
+      searchToken,
+      limits.tracks,
+      cursor?.tracks,
       (page: BasicTrackPage) => page.tracks,
     ),
     fetchCategoryPage(
-      categoryEndpoint(searchUsersEndpoint, searchToken, limits.users, cursor?.users),
+      searchUsersEndpoint,
+      searchToken,
+      limits.users,
+      cursor?.users,
       (page: SearchUsersPage) => page.users,
     ),
     fetchCategoryPage(
-      categoryEndpoint(searchPlaylistsEndpoint, searchToken, limits.playlists, cursor?.playlists),
+      searchPlaylistsEndpoint,
+      searchToken,
+      limits.playlists,
+      cursor?.playlists,
       (page: BasicPlaylistPage) => page.playlists,
     ),
   ]);
-  if (tracks === null || users === null || playlists === null) {
+  const hasError = tracks.hasError || users.hasError || playlists.hasError;
+  const itemsCount = tracks.items.length + users.items.length + playlists.items.length;
+  if (hasError && itemsCount === 0) {
     return null;
   }
 

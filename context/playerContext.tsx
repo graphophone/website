@@ -7,6 +7,7 @@ import React, { createContext, useContext, useEffect, useEffectEvent, useRef, us
 import { ToastContext } from "./toastContext";
 import { playlistTracksEndpoint, requestTrackPlayEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
+import { fetchPage, getPageSize } from "@/lib/pagination";
 
 export interface IPlayerContext {
   currentTrack: BasicTrackData | null;
@@ -64,16 +65,6 @@ export const PlayerContext = createContext<IPlayerContext>({
   },
 });
 
-async function fetchPlaylistTracksPage(playlistId: number, lastId: number | null) {
-  const response = await fetch(playlistTracksEndpoint(playlistId, lastId ?? undefined), {
-    method: "GET",
-  });
-  if (isRequestError(response)) {
-    throw new Error();
-  }
-  return await response.json() as PlaylistTrackPage;
-}
-
 async function fetchPlayableTracks(
   playlistId: number,
   lastId: number | null,
@@ -82,7 +73,13 @@ async function fetchPlayableTracks(
   const tracks: BasicTrackData[] = [];
   let nextLastId = lastId;
   do {
-    const page = await fetchPlaylistTracksPage(playlistId, nextLastId);
+    const page = await fetchPage<PlaylistTrackPage>(
+      playlistTracksEndpoint(playlistId),
+      { limit: getPageSize(), lastId: nextLastId },
+    );
+    if (page === null) {
+      return null;
+    }
     tracks.push(...page.tracks.filter(item => item.uploadStatus === "uploaded"));
     nextLastId = page.lastId;
   } while (!isEnough(tracks) && nextLastId !== null);
@@ -254,19 +251,15 @@ export function PlayerContextProvider({
     const loadId = ++loadIdRef.current;
     const isStartTrack = (item: BasicTrackData) => startTrackId === undefined || item.id === startTrackId;
 
-    let result;
-    try {
-      result = await fetchPlayableTracks(playlistId, null, tracks => tracks.some(isStartTrack));
-    } catch {
-      if (loadId === loadIdRef.current) {
-        toastContext.show({
-          title: "Failed to play playlist",
-          type: "error",
-        });
-      }
+    const result = await fetchPlayableTracks(playlistId, null, tracks => tracks.some(isStartTrack));
+    if (loadId !== loadIdRef.current) {
       return;
     }
-    if (loadId !== loadIdRef.current) {
+    if (result === null) {
+      toastContext.show({
+        title: "Failed to play playlist",
+        type: "error",
+      });
       return;
     }
 
@@ -331,19 +324,15 @@ export function PlayerContextProvider({
     }
 
     const loadId = ++loadIdRef.current;
-    let result;
-    try {
-      result = await fetchPlayableTracks(currentPlaylistId, queueLastId, tracks => tracks.length > 0);
-    } catch {
-      if (loadId === loadIdRef.current) {
-        toastContext.show({
-          title: "Failed to load the next track",
-          type: "error",
-        });
-      }
+    const result = await fetchPlayableTracks(currentPlaylistId, queueLastId, tracks => tracks.length > 0);
+    if (loadId !== loadIdRef.current) {
       return;
     }
-    if (loadId !== loadIdRef.current) {
+    if (result === null) {
+      toastContext.show({
+        title: "Failed to load the next track",
+        type: "error",
+      });
       return;
     }
 

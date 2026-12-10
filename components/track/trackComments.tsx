@@ -2,11 +2,13 @@
 
 import { createCommentEndpoint, trackCommentsEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
-import { UserContext, type IUserContext } from "@/context/userContext";
-import { withLike, withoutDuplicates } from "@/lib/comment";
+import { UserContext } from "@/context/userContext";
+import { useCursorList } from "@/hooks/use-cursor-list";
+import { withLike } from "@/lib/comment";
 import { isRequestError } from "@/lib/error";
-import type { CommentData, CommentsPage } from "@/types/comment/comment";
-import React, { useContext, useEffect, useRef, useState } from "react";
+import { fetchPage, getPageSize } from "@/lib/pagination";
+import type { CommentsPage } from "@/types/comment/comment";
+import React, { useCallback, useContext, useState } from "react";
 import CommentCard from "./commentCard";
 import UserChip from "../user/userChip";
 import { Button } from "../ui/button";
@@ -19,92 +21,29 @@ const commentsTexts = {
   empty: "No comments yet.",
 };
 
-async function fetchCommentsPage(
-  userContext: IUserContext,
-  trackId: number,
-  pageNumber: number,
-) {
-  const response = await userContext.protectedFetch(trackCommentsEndpoint(trackId, pageNumber), {
-    method: "GET",
-  });
-  if (isRequestError(response)) {
-    throw new Error();
-  }
-  return await response.json() as CommentsPage;
-}
-
 function TrackComments({ trackId }: { trackId: number }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [comments, setComments] = useState<CommentData[]>([]);
-  const [totalPages, setTotalPages] = useState(0);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [comment, setComment] = useState("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
-  const endOfListRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const data = await fetchCommentsPage(userContext, trackId, 1);
-        setComments(data.comments);
-        setTotalPages(data.totalPages);
-        setPageNumber(1);
-      } catch {
-        setError(commentsTexts.loadError);
-      } finally {
-        setIsLoading(false);
-      }
-    })();
+  const fetchComments = useCallback(async (lastId?: number) => {
+    const page = await fetchPage<CommentsPage>(
+      trackCommentsEndpoint(trackId),
+      { limit: getPageSize(), lastId },
+      userContext.protectedFetch,
+    );
+    return page && { items: page.comments, cursor: page.lastId };
   }, [userContext, trackId]);
-
-  useEffect(() => {
-    const endOfList = endOfListRef.current;
-    if (!endOfList) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting || isLoading || isLoadingNextPage || pageNumber >= totalPages) {
-        return;
-      }
-
-      (async () => {
-        setIsLoadingNextPage(true);
-        try {
-          const data = await fetchCommentsPage(userContext, trackId, pageNumber + 1);
-          setComments(currentComments => [
-            ...currentComments,
-            ...withoutDuplicates(currentComments, data.comments),
-          ]);
-          setTotalPages(data.totalPages);
-          setPageNumber(currentPage => currentPage + 1);
-          setError(null);
-        } catch {
-          setError(commentsTexts.loadMoreError);
-        } finally {
-          setIsLoadingNextPage(false);
-        }
-      })();
-    });
-    observer.observe(endOfList);
-    return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, pageNumber, totalPages, userContext, trackId]);
-
-  const reloadFirstPage = async () => {
-    try {
-      const data = await fetchCommentsPage(userContext, trackId, 1);
-      setComments(data.comments);
-      setTotalPages(data.totalPages);
-      setPageNumber(1);
-      setError(null);
-    } catch {
-      setError(commentsTexts.loadError);
-    }
-  };
+  const {
+    items: comments,
+    setItems: setComments,
+    isLoading,
+    isLoadingNextPage,
+    hasError,
+    isEmpty,
+    endOfListRef,
+    reload,
+  } = useCursorList(fetchComments);
 
   const updateComment = (commentId: number, content: string) => {
     setComments(currentComments => currentComments.map(item =>
@@ -116,9 +55,8 @@ function TrackComments({ trackId }: { trackId: number }) {
       item.commentId === commentId ? withLike(item, isLiked) : item));
   };
 
-  const removeComment = async (commentId: number) => {
+  const removeComment = (commentId: number) => {
     setComments(currentComments => currentComments.filter(item => item.commentId !== commentId));
-    await reloadFirstPage();
   };
 
   const handleCommentSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -146,7 +84,7 @@ function TrackComments({ trackId }: { trackId: number }) {
     }
 
     setComment("");
-    await reloadFirstPage();
+    await reload();
     setIsSubmittingComment(false);
   };
 
@@ -168,8 +106,12 @@ function TrackComments({ trackId }: { trackId: number }) {
       {isLoading ?
         <div className="flex w-full justify-center"><Spinner className="size-8" /></div> :
         <div className="flex flex-col">
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          {comments.length === 0 && !error ? (
+          {hasError && (
+            <p className="text-sm text-destructive">
+              {comments.length === 0 ? commentsTexts.loadError : commentsTexts.loadMoreError}
+            </p>
+          )}
+          {isEmpty ? (
             <p className="text-sm text-foreground">{commentsTexts.empty}</p>
           ) : (
             <>

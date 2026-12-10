@@ -1,7 +1,7 @@
 "use client";
 
 import { useCursorList } from "@/hooks/use-cursor-list";
-import { fetchSearchPage, searchTabLimits, toSearchEntries } from "@/lib/search";
+import { fetchSearchPage, getSearchLimits, toSearchEntries } from "@/lib/search";
 import type { SearchCursor, SearchEntry, SearchTab } from "@/types/search/search";
 import { useCallback } from "react";
 import TrackCard from "../track/trackCard";
@@ -49,7 +49,7 @@ interface Props {
 
 function SearchResults({ searchToken, tab }: Props) {
   const fetchPage = useCallback(async (cursor?: SearchCursor) => {
-    const page = await fetchSearchPage(searchToken, searchTabLimits[tab], cursor);
+    const page = await fetchSearchPage(searchToken, getSearchLimits(tab), cursor);
     if (page === null) {
       return null;
     }
@@ -61,6 +61,7 @@ function SearchResults({ searchToken, tab }: Props) {
     isLoading,
     isLoadingNextPage,
     hasError,
+    isEmpty,
     endOfListRef,
   } = useCursorList(fetchPage);
 
@@ -79,7 +80,7 @@ function SearchResults({ searchToken, tab }: Props) {
   return (
     <div className="flex w-full flex-col">
       {hasError && <p className="text-sm text-destructive">{searchTexts.error}</p>}
-      {items.length === 0 && !hasError ? (
+      {isEmpty ? (
         <p>{searchTexts.empty[tab](searchToken)}</p>
       ) : (
         <>

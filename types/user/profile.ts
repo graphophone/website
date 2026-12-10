@@ -30,6 +30,6 @@ export interface FollowData {
 }
 
 export interface FollowsPage {
-    totalPages: number;
     follows: FollowData[];
+    lastId: number | null;
 }

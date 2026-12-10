@@ -3,10 +3,12 @@
 import { playlistTracksEndpoint, togglePlaylistTrackEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
+import { useCursorList } from "@/hooks/use-cursor-list";
 import { isRequestError } from "@/lib/error";
+import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { BasicTrackData } from "@/types/track/track";
 import type { PlaylistTrackPage } from "@/types/playlist/playlist";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext } from "react";
 import { MinusCircle } from "phosphor-react";
 import TrackCard from "../track/trackCard";
 import { DropdownMenuItem } from "../ui/dropdown-menu";
@@ -18,71 +20,25 @@ const tracksTexts = {
   empty: "This playlist has no tracks yet.",
 };
 
-async function fetchPlaylistTracksPage(playlistId: number, lastId?: number) {
-  const response = await fetch(playlistTracksEndpoint(playlistId, lastId), {
-    method: "GET",
-  });
-  if (isRequestError(response)) {
-    throw new Error();
-  }
-  return await response.json() as PlaylistTrackPage;
-}
-
 function PlaylistTracks({ playlistId, isOwner }: { playlistId: number; isOwner: boolean }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [tracks, setTracks] = useState<BasicTrackData[]>([]);
-  const [lastId, setLastId] = useState<number | null>(null);
-  const [hasMore, setHasMore] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const endOfListRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const data = await fetchPlaylistTracksPage(playlistId);
-        setTracks(data.tracks);
-        setLastId(data.lastId);
-        setHasMore(data.tracks.length > 0);
-      } catch {
-        setError(tracksTexts.loadError);
-      } finally {
-        setIsLoading(false);
-      }
-    })();
+  const fetchTracks = useCallback(async (lastId?: number) => {
+    const page = await fetchPage<PlaylistTrackPage>(
+      playlistTracksEndpoint(playlistId),
+      { limit: getPageSize(), lastId },
+    );
+    return page && { items: page.tracks, cursor: page.lastId };
   }, [playlistId]);
-
-  useEffect(() => {
-    const endOfList = endOfListRef.current;
-    if (!endOfList) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting || isLoading || isLoadingNextPage || !hasMore) {
-        return;
-      }
-
-      (async () => {
-        setIsLoadingNextPage(true);
-        try {
-          const data = await fetchPlaylistTracksPage(playlistId, lastId ?? undefined);
-          setTracks(currentTracks => [...currentTracks, ...data.tracks]);
-          setLastId(data.lastId);
-          setHasMore(data.tracks.length > 0);
-          setError(null);
-        } catch {
-          setError(tracksTexts.loadMoreError);
-        } finally {
-          setIsLoadingNextPage(false);
-        }
-      })();
-    });
-    observer.observe(endOfList);
-    return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, hasMore, lastId, playlistId]);
+  const {
+    items: tracks,
+    setItems: setTracks,
+    isLoading,
+    isLoadingNextPage,
+    hasError,
+    isEmpty,
+    endOfListRef,
+  } = useCursorList(fetchTracks);
 
   const removeTrack = (trackId: number) => {
     setTracks(currentTracks => currentTracks.filter(item => item.id !== trackId));
@@ -109,8 +65,12 @@ function PlaylistTracks({ playlistId, isOwner }: { playlistId: number; isOwner: 
 
   return (
     <div className="flex flex-col">
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {tracks.length === 0 && !error ? (
+      {hasError && (
+        <p className="text-sm text-destructive">
+          {tracks.length === 0 ? tracksTexts.loadError : tracksTexts.loadMoreError}
+        </p>
+      )}
+      {isEmpty ? (
         <p className="text-sm text-foreground">{tracksTexts.empty}</p>
       ) : (
         <>

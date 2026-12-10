@@ -1,10 +1,11 @@
 "use client";
 
 import { userFollowersEndpoint, userFollowingsEndpoint } from "@/constants/api";
-import { UserContext, type IUserContext } from "@/context/userContext";
-import { isRequestError } from "@/lib/error";
-import type { BasicUserData, FollowData, FollowsPage } from "@/types/user/profile";
-import { useContext, useEffect, useRef, useState } from "react";
+import { UserContext } from "@/context/userContext";
+import { useCursorList } from "@/hooks/use-cursor-list";
+import { fetchPage, getPageSize } from "@/lib/pagination";
+import type { BasicUserData, FollowsPage } from "@/types/user/profile";
+import { useCallback, useContext } from "react";
 import UserCard from "./userCard";
 import { Card } from "../ui/card";
 import { Spinner } from "../ui/spinner";
@@ -25,79 +26,26 @@ const followsTexts = {
   },
 };
 
-async function fetchFollowsPage(
-  userContext: IUserContext,
-  type: FollowsType,
-  userId: number,
-  pageNumber: number,
-) {
-  const endpoint = type === "followers" ?
-    userFollowersEndpoint(userId, pageNumber) :
-    userFollowingsEndpoint(userId, pageNumber);
-  const response = await userContext.protectedFetch(endpoint, {
-    method: "GET",
-  });
-  if (isRequestError(response)) {
-    throw new Error();
-  }
-  return await response.json() as FollowsPage;
-}
-
 function UserFollows({ profile, type }: { profile: BasicUserData; type: FollowsType }) {
   const userContext = useContext(UserContext);
-  const [follows, setFollows] = useState<FollowData[]>([]);
-  const [totalPages, setTotalPages] = useState(0);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingNextPage, setIsLoadingNextPage] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const endOfListRef = useRef<HTMLDivElement>(null);
   const texts = followsTexts[type];
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const data = await fetchFollowsPage(userContext, type, profile.userId, 1);
-        setFollows(data.follows);
-        setTotalPages(data.totalPages);
-        setPageNumber(1);
-      } catch {
-        setError(texts.error);
-      } finally {
-        setIsLoading(false);
-      }
-    })();
+  const fetchFollows = useCallback(async (lastId?: number) => {
+    const endpoint = type === "followers" ? userFollowersEndpoint : userFollowingsEndpoint;
+    const page = await fetchPage<FollowsPage>(
+      endpoint(profile.userId),
+      { limit: getPageSize(), lastId },
+      userContext.protectedFetch,
+    );
+    return page && { items: page.follows, cursor: page.lastId };
   }, [userContext, type, profile.userId]);
-
-  useEffect(() => {
-    const endOfList = endOfListRef.current;
-    if (!endOfList) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(entries => {
-      if (!entries[0].isIntersecting || isLoading || isLoadingNextPage || pageNumber >= totalPages) {
-        return;
-      }
-
-      (async () => {
-        setIsLoadingNextPage(true);
-        try {
-          const data = await fetchFollowsPage(userContext, type, profile.userId, pageNumber + 1);
-          setFollows(currentFollows => [...currentFollows, ...data.follows]);
-          setTotalPages(data.totalPages);
-          setPageNumber(currentPage => currentPage + 1);
-          setError(null);
-        } catch {
-          setError(texts.error);
-        } finally {
-          setIsLoadingNextPage(false);
-        }
-      })();
-    });
-    observer.observe(endOfList);
-    return () => observer.disconnect();
-  }, [isLoading, isLoadingNextPage, pageNumber, totalPages, userContext, type, profile.userId]);
+  const {
+    items: follows,
+    isLoading,
+    isLoadingNextPage,
+    hasError,
+    isEmpty,
+    endOfListRef,
+  } = useCursorList(fetchFollows);
 
   return (
     <Card className="flex w-full flex-col gap-4.5 px-2 md:px-16">
@@ -111,8 +59,8 @@ function UserFollows({ profile, type }: { profile: BasicUserData; type: FollowsT
       {isLoading ?
         <div className="flex w-full justify-center"><Spinner className="size-16" /></div> :
         <>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          {follows.length === 0 && !error ? (
+          {hasError && <p className="text-sm text-destructive">{texts.error}</p>}
+          {isEmpty ? (
             <p>{texts.empty(profile.username)}</p>
           ) : (
             <>

@@ -1,13 +1,15 @@
 "use client"
 
 import { searchCategoriesEndpoint } from '@/constants/api';
-import { isRequestError } from '@/lib/error';
-import { CategoryData } from '@/types/category/category'
+import { fetchPage } from '@/lib/pagination';
+import { CategoriesPage, CategoryData } from '@/types/category/category'
 import { ConfigProvider, Select, theme as antdTheme } from 'antd'
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react'
 import { Spinner } from '../ui/spinner';
 import { debounce } from 'lodash';
+
+const categoriesLimit = 5;
 
 interface Props {
   selected: CategoryData[],
@@ -24,16 +26,9 @@ function CategoriesSelect({ selected, invalid, onBlur, onChange }: Props) {
   const searchCategories = async (searchToken: string) => {
     setOptions([]);
     setIsLoading(true);
-    const base = "http://text";
-    const url = new URL(searchCategoriesEndpoint, base);
-    url.searchParams.append("searchToken", searchToken);
-    const requestUrl = url.toString().slice(base.length);
-    const res = await fetch(requestUrl, {
-      method: "GET",
-    });
-    if (!isRequestError(res)) {
-      const categories: CategoryData[] = await res.json();
-      setOptions(categories);
+    const page = await fetchPage<CategoriesPage>(searchCategoriesEndpoint, { searchToken, limit: categoriesLimit });
+    if (page !== null) {
+      setOptions(page.categories);
     }
     setIsLoading(false);
   };

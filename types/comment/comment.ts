@@ -12,8 +12,8 @@ export interface CommentData {
 }
 
 export interface CommentsPage {
-    totalPages: number;
     comments: CommentData[];
+    lastId: number | null;
 }
 
 export interface CommentLikeData {
