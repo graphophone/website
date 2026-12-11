@@ -16,6 +16,7 @@ export function useCursorList<T, C = number>(fetchPage: (cursor?: C) => Promise<
   const endOfListRef = useRef<HTMLDivElement>(null);
   const listVersionRef = useRef(0);
   const isEmpty = items.length === 0 && cursor === null && !hasError;
+  const isEnded = cursor === null || hasError;
 
   const replaceList = useCallback((page: CursorPage<T, C> | null) => {
     listVersionRef.current++;
@@ -78,5 +79,5 @@ export function useCursorList<T, C = number>(fetchPage: (cursor?: C) => Promise<
     replaceList(await fetchPage());
   };
 
-  return { items, setItems, isLoading, isLoadingNextPage, hasError, isEmpty, endOfListRef, reload };
+  return { items, setItems, isLoading, isLoadingNextPage, hasError, isEmpty, isEnded, endOfListRef, reload };
 }

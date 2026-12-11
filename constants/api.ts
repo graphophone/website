@@ -21,6 +21,9 @@ export const userFollowingsEndpoint = (userId: number) => `${userBase}/${userId}
 export const recentUserActionsEndpoint = (userId: number) => `${userBase}/${userId}/recent`;
 export const updatePasswordEndpoint = `${userBase}/me/password`;
 export const searchUsersEndpoint = `${userBase}/search`;
+export const trendingUsersEndpoint = `${userBase}/trending`;
+
+export const feedEndpoint = '/api/feed';
 
 const categoriesBase = '/api/categories';
 export const searchCategoriesEndpoint = `${categoriesBase}`;
@@ -47,6 +50,8 @@ export const notifyUploadTrackAudioEndpoint = (trackId: number) =>
 export const requestTrackPlayEndpoint = (trackId: number) => `${tracksBase}/${trackId}/play`;
 export const toggleTrackLikeEndpoint = (trackId: number) => `${tracksBase}/${trackId}/like`;
 export const searchTracksEndpoint = `${tracksBase}/search`;
+export const trendingTracksEndpoint = `${tracksBase}/trending`;
+export const recommendedTracksEndpoint = `${tracksBase}/recommended`;
 
 const commentsBase = '/api/comments';
 export const createCommentEndpoint = `${commentsBase}/`;
@@ -68,3 +73,4 @@ export const togglePlaylistLikeEndpoint = (playlistId: number) =>
 export const playlistsForTrackEndpoint = (trackId: number, searchToken: string) =>
         `${playlistsBase}/for-track/${trackId}?searchToken=${encodeURIComponent(searchToken)}`;
 export const searchPlaylistsEndpoint = `${playlistsBase}/search`;
+export const trendingPlaylistsEndpoint = `${playlistsBase}/trending`;

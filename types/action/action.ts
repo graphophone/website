@@ -2,6 +2,7 @@ import { CommentData } from "../comment/comment";
 import { BasicPlaylistData } from "../playlist/playlist";
 import { BasicTrackData } from "../track/track";
 import { BasicUserData, FollowData } from "../user/profile";
+import type { ReactNode } from "react";
 
 type RecentActionData =
     | { type: "track_upload" | "track_like"; data: BasicTrackData }
@@ -21,3 +22,13 @@ export interface RecentActionsPage {
     actions: RecentAction[];
     cursor: RecentActionsCursor | null;
 }
+
+export interface ActionsSection {
+    id: string;
+    actionsBefore: number;
+    content: ReactNode;
+}
+
+export type ActionsEntry =
+    | { type: "action"; action: RecentAction }
+    | { type: "section"; section: ActionsSection };

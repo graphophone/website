@@ -5,6 +5,7 @@ import { formatCreatedAt } from "@/lib/utils";
 import type { RecentAction } from "@/types/action/action";
 import TrackCard from "../track/trackCard";
 import UserCard from "../user/userCard";
+import UserChip from "../user/userChip";
 import UserPlaylistCard from "../user/userPlaylistCard";
 import CommentActionCard from "./commentActionCard";
 
@@ -31,8 +32,9 @@ function ActionDataCard({ action, onDeleted }: Props) {
 function RecentActionCard({ action, onDeleted }: Props) {
   return (
     <div className="flex w-full min-w-0 flex-col pt-3 md:pt-4">
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         <span className="shrink-0 text-foreground/50">{formatCreatedAt(action.createdAt)}</span>
+        {action.user && <UserChip profile={action.user} />}
         <span className="truncate">{actionDescriptions[action.type]}</span>
       </div>
       <ActionDataCard action={action} onDeleted={onDeleted} />

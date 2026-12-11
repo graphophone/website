@@ -1,4 +1,4 @@
-import type { RecentAction } from "@/types/action/action";
+import type { ActionsEntry, ActionsSection, RecentAction } from "@/types/action/action";
 
 export const actionDescriptions: Record<RecentAction["type"], string> = {
   track_upload: "Uploaded track",
@@ -42,4 +42,26 @@ export function removeDeletedActions(actions: RecentAction[], deleted: RecentAct
     default:
       return actions.filter(item => item !== deleted);
   }
+}
+
+export function toActionsEntries(
+  actions: RecentAction[],
+  sections: ActionsSection[],
+  isEnded: boolean,
+): ActionsEntry[] {
+  const toEntry = (action: RecentAction) => ({ type: "action" as const, action });
+  const entries: ActionsEntry[] = [];
+  let addedCount = 0;
+
+  for (const section of sections) {
+    const nextCount = addedCount + section.actionsBefore;
+    if (nextCount > actions.length && !isEnded) {
+      break;
+    }
+    entries.push(...actions.slice(addedCount, nextCount).map(toEntry));
+    entries.push({ type: "section", section });
+    addedCount = nextCount;
+  }
+
+  return [...entries, ...actions.slice(addedCount).map(toEntry)];
 }
