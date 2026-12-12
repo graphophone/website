@@ -10,9 +10,8 @@ import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from 
 import CategoriesSelect from '@/components/upload-track/categoriesSelect';
 import ThumbnailUpload from '@/components/upload-track/thumbnailUpload';
 import { CategoryData } from '@/types/category/category';
-import { Button } from '@/components/ui/button';
 import { useContext, useState } from 'react';
-import { Spinner } from '@/components/ui/spinner';
+import { FormActions, ResetButton, SubmitButton } from '@/components/formActions';
 import { UserContext } from '@/context/userContext';
 import { isRequestError } from '@/lib/error';
 import { ToastContext } from '@/context/toastContext';
@@ -42,7 +41,8 @@ function UploadTrackInformationPage() {
       thumbnail: undefined,
       audio: undefined,
     },
-    mode: 'onTouched',
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
   });
 
   const handleThumbnailUpload = async (trackId: number, thumbnail?: File) => {
@@ -135,7 +135,7 @@ function UploadTrackInformationPage() {
       </CardHeader>
       <CardContent>
         <fieldset disabled={false}>
-          <form id="edit-profile-form" onSubmit={uploadTrackForm.handleSubmit(handleSubmit)}>
+          <form id="upload-track-form" onSubmit={uploadTrackForm.handleSubmit(handleSubmit)}>
             <FieldGroup className="flex flex-row flex-wrap md:flex-nowrap gap-4.5">
               <Controller
                 name="thumbnail"
@@ -211,6 +211,7 @@ function UploadTrackInformationPage() {
                         Categories for the track
                       </FieldLabel>
                       <CategoriesSelect
+                        id="categories"
                         selected={field.value}
                         invalid={fieldState.invalid}
                         onChange={(value: CategoryData[]) => {
@@ -272,27 +273,11 @@ function UploadTrackInformationPage() {
           </form>
         </fieldset>
       </CardContent>
-      <CardFooter className="gap-2.5">
-        <Button
-          className="cursor-pointer relative"
-          disabled={!uploadTrackForm.formState.isValid || isLoading}
-          type="submit"
-          form="edit-profile-form"
-        >
-          {isLoading ?
-            <div className="absolute w-full h-full flex items-center justify-center">
-              <Spinner />
-            </div> : <></>
-          }
-          <span className={isLoading ? "opacity-0" : ""}>Save</span>
-        </Button>
-        <Button
-          className="cursor-pointer"
-          variant="outline"
-          onClick={resetForm}
-        >
-          Reset
-        </Button>
+      <CardFooter>
+        <FormActions>
+          <SubmitButton isLoading={isLoading} form="upload-track-form">Save</SubmitButton>
+          <ResetButton onReset={resetForm} disabled={isLoading} />
+        </FormActions>
       </CardFooter>
     </Card>
   )

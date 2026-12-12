@@ -9,11 +9,10 @@ import { toIsVisible } from "@/types/visibility/visibility";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useContext, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
-import { Spinner } from "../ui/spinner";
+import { SubmitButton } from "../formActions";
 import VisibilitySelect from "../visibilitySelect";
 
 const defaultValues: PlaylistForm = {
@@ -35,7 +34,8 @@ function CreatePlaylistDialog({ isOpen, onOpenChange, onCreated }: Props) {
   const form = useForm<PlaylistForm>({
     resolver: zodResolver(playlistSchema),
     defaultValues,
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -121,18 +121,7 @@ function CreatePlaylistDialog({ isOpen, onOpenChange, onCreated }: Props) {
             />
           </FieldGroup>
           <DialogFooter>
-            <Button
-              type="submit"
-              className="cursor-pointer relative"
-              disabled={!form.formState.isValid || isLoading}
-            >
-              {isLoading && (
-                <div className="absolute w-full h-full flex items-center justify-center">
-                  <Spinner />
-                </div>
-              )}
-              <span className={isLoading ? "opacity-0" : ""}>Create</span>
-            </Button>
+            <SubmitButton isLoading={isLoading}>Create</SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>

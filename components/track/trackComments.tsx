@@ -4,16 +4,21 @@ import { createCommentEndpoint, trackCommentsEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { useCursorList } from "@/hooks/use-cursor-list";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { withLike } from "@/lib/comment";
 import { isRequestError } from "@/lib/error";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { CommentsPage } from "@/types/comment/comment";
-import React, { useCallback, useContext, useState } from "react";
+import { commentSchema, type CommentForm } from "@/types/comment/forms";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCallback, useContext, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import CommentCard from "./commentCard";
 import UserChip from "../user/userChip";
-import { Button } from "../ui/button";
+import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
+import { SubmitButton } from "../formActions";
 
 const commentsTexts = {
   loadError: "Unable to load comments.",
@@ -24,7 +29,15 @@ const commentsTexts = {
 function TrackComments({ trackId }: { trackId: number }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [comment, setComment] = useState("");
+  const requireLogin = useRequireLogin();
+  const form = useForm<CommentForm>({
+    resolver: zodResolver(commentSchema),
+    defaultValues: {
+      content: "",
+    },
+    mode: "onSubmit",
+    reValidateMode: "onChange",
+  });
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const fetchComments = useCallback(async (lastId?: number) => {
     const page = await fetchPage<CommentsPage>(
@@ -59,10 +72,8 @@ function TrackComments({ trackId }: { trackId: number }) {
     setComments(currentComments => currentComments.filter(item => item.commentId !== commentId));
   };
 
-  const handleCommentSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const content = comment.trim();
-    if (!content || isSubmittingComment) {
+  const handleCommentSubmit = async ({ content }: CommentForm) => {
+    if (!requireLogin()) {
       return;
     }
 
@@ -83,24 +94,36 @@ function TrackComments({ trackId }: { trackId: number }) {
       return;
     }
 
-    setComment("");
+    form.reset();
     await reload();
     setIsSubmittingComment(false);
   };
 
   return (
     <div className="flex flex-col gap-4">
-      <form className="flex gap-2" onSubmit={handleCommentSubmit}>
-        <Input
-          value={comment}
-          onChange={event => setComment(event.target.value)}
-          placeholder="Add a comment"
-          className="text-foreground placeholder:text-foreground/60"
-          disabled={isSubmittingComment}
+      <form onSubmit={form.handleSubmit(handleCommentSubmit)}>
+        <Controller
+          name="content"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <div className="flex gap-2">
+                <Input
+                  {...field}
+                  aria-label="Comment"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Add a comment"
+                  className="text-foreground placeholder:text-foreground/60"
+                  disabled={isSubmittingComment}
+                />
+                <SubmitButton isLoading={isSubmittingComment}>Comment</SubmitButton>
+              </div>
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} />
+              )}
+            </Field>
+          )}
         />
-        <Button type="submit" disabled={isSubmittingComment || !comment.trim()}>
-          Comment
-        </Button>
       </form>
 
       {isLoading ?

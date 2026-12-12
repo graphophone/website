@@ -4,31 +4,28 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input"
-import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { Label } from "@/components/ui/label"
+import PasswordInput from "@/components/passwordInput";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
 import { LoginForm, loginSchema } from "@/types/auth/forms";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link"
 import { useRouter } from "next/navigation";
-import { Eye, EyeSlash } from "phosphor-react";
-import { useContext, useState } from "react"
+import { useContext } from "react"
 import { Controller, useForm } from "react-hook-form";
 
 function Login() {
   const router = useRouter();
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
-  const [showPassword, setShowPassword] = useState(false);
-
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       username: '',
       password: '',
     },
-    mode: 'onTouched',
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
   });
 
   const handleLogin = async (data: LoginForm) => {
@@ -88,26 +85,12 @@ function Login() {
                   <FieldLabel htmlFor="password">
                     Password
                   </FieldLabel>
-                  <InputGroup>
-                    <InputGroupInput
-                      {...field}
-                      id="password"
-                      aria-invalid={fieldState.invalid}
-                      autoComplete="off"
-                      type={showPassword ? "text" : "password"}
-                      className="placeholder:text-foreground/50"
-                    />
-                    <InputGroupButton
-                      variant="link"
-                      className="cursor-pointer h-full p-2"
-                      onClick={() => setShowPassword(v => !v)}
-                    >
-                      { showPassword ?
-                        <EyeSlash color="var(--foreground)" /> :
-                        <Eye color="var(--foreground)" />
-                      }
-                    </InputGroupButton>
-                  </InputGroup>
+                  <PasswordInput
+                    {...field}
+                    id="password"
+                    aria-invalid={fieldState.invalid}
+                    autoComplete="off"
+                  />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -119,7 +102,6 @@ function Login() {
       </CardContent>
       <CardFooter className="flex-col gap-2">
         <Button
-          disabled={!loginForm.formState.isValid}
           form="login-form"
           type="submit"
           className="w-full cursor-pointer"

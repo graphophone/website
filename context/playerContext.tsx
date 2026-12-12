@@ -27,6 +27,7 @@ export interface IPlayerContext {
   seek: (seconds: number) => void;
   playNextTrack: () => Promise<void>;
   playPreviousTrack: () => Promise<void>;
+  stopPlayer: () => void;
 }
 
 export const PlayerContext = createContext<IPlayerContext>({
@@ -61,6 +62,9 @@ export const PlayerContext = createContext<IPlayerContext>({
     throw new Error("Function not implemented.");
   },
   playPreviousTrack: () => {
+    throw new Error("Function not implemented.");
+  },
+  stopPlayer: () => {
     throw new Error("Function not implemented.");
   },
 });
@@ -355,6 +359,19 @@ export function PlayerContextProvider({
     await loadTrack(queue[queueIndex - 1]);
   };
 
+  const stopPlayer = () => {
+    loadIdRef.current++;
+    destroyHls();
+    setCurrentTrack(null);
+    setCurrentPlaylistId(null);
+    setQueue([]);
+    setQueueIndex(0);
+    setQueueLastId(null);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+  };
+
   const onTrackEnded = useEffectEvent(() => {
     void playNextTrack();
   });
@@ -390,6 +407,7 @@ export function PlayerContextProvider({
         seek,
         playNextTrack,
         playPreviousTrack,
+        stopPlayer,
       }}
     >
       {children}

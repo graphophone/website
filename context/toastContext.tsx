@@ -3,6 +3,7 @@
 import { useTheme } from "next-themes";
 import React, { createContext } from "react";
 import { Toaster, toast } from 'sonner';
+import { BOTTOM_BAR_HEIGHT_VAR } from "@/constants/layout";
 
 export interface ToastDefaultMessage {
     title: string,
@@ -71,6 +72,8 @@ export function ToastContextProvider({ children }: { children: React.ReactNode }
                 position="bottom-left"
                 richColors
                 theme={theme as "light" | "dark" | "system"}
+                offset={{ bottom: `calc(var(${BOTTOM_BAR_HEIGHT_VAR}, 0px) + 24px)` }}
+                mobileOffset={{ bottom: `calc(var(${BOTTOM_BAR_HEIGHT_VAR}, 0px) + 16px)` }}
                 toastOptions={{
                     classNames: {
                         toast: "bg-background text-foreground border-border",

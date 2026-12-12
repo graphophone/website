@@ -13,6 +13,7 @@ import { FullTrackData, TrackLikeData } from "@/types/track/track";
 import { useContext, useEffect, useState } from "react";
 import { Card, CardContent } from "../ui/card";
 import { ToastContext } from "@/context/toastContext";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { useRouter } from "next/navigation";
 import { Spinner } from "../ui/spinner";
 import UserChip from "../user/userChip";
@@ -35,6 +36,7 @@ function TrackData({ trackId }: { trackId: number }) {
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
   const toastContext = useContext(ToastContext);
+  const requireLogin = useRequireLogin();
   const isUploaded = trackData?.uploadStatus === "uploaded";
   const isOwner = !!trackData?.uploader && userContext.user?.userId === trackData.uploader.userId;
   const isCurrent = trackData !== null && currentTrack?.id === trackData.id;
@@ -69,6 +71,9 @@ function TrackData({ trackId }: { trackId: number }) {
   }, [trackId, router, toastContext, userContext]);
 
   const handleLike = async () => {
+    if (!requireLogin()) {
+      return;
+    }
     const response = await userContext.protectedFetch(toggleTrackLikeEndpoint(trackId), {
       method: "PATCH",
     });
@@ -127,6 +132,7 @@ function TrackData({ trackId }: { trackId: number }) {
             canPlay={isUploaded}
             isPlaying={isCurrent && isPlaying}
             onPlay={() => (isCurrent ? togglePlay() : void playTrack(trackData))}
+            isCurrent={isCurrent}
           />
 
           <div className="min-w-0 flex flex-col gap-2">
@@ -173,7 +179,7 @@ function TrackData({ trackId }: { trackId: number }) {
               playCount={trackData.playCount}
               likeCount={trackData.likeCount}
               onLike={handleLike}
-              onAddToPlaylist={() => setIsAddToPlaylistOpen(true)}
+              onAddToPlaylist={() => requireLogin() && setIsAddToPlaylistOpen(true)}
             />
           )}
         </div>

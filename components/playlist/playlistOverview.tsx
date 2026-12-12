@@ -4,6 +4,7 @@ import { playlistEndpoint, togglePlaylistLikeEndpoint } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { isRequestError } from "@/lib/error";
 import { formatTotalDuration } from "@/lib/units";
 import { formatCompactCount } from "@/lib/utils";
@@ -24,6 +25,7 @@ import type { PlaylistUpdate } from "./editPlaylistDialog";
 function PlaylistOverview({ playlistId }: { playlistId: number }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
+  const requireLogin = useRequireLogin();
   const { currentPlaylistId, isPlaying, playPlaylist, togglePlay } = useContext(PlayerContext);
   const router = useRouter();
   const [playlist, setPlaylist] = useState<BasicPlaylistData | null>(null);
@@ -60,6 +62,9 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
   };
 
   const handleLike = async () => {
+    if (!requireLogin()) {
+      return;
+    }
     const response = await userContext.protectedFetch(togglePlaylistLikeEndpoint(playlistId), {
       method: "PATCH",
     });
@@ -96,6 +101,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
             canPlay={true}
             isPlaying={isCurrent && isPlaying}
             onPlay={() => (isCurrent ? togglePlay() : void playPlaylist(playlist.id))}
+            isCurrent={isCurrent}
           />
 
           <div className="min-w-0 flex flex-1 flex-col gap-2">

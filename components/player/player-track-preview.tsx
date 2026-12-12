@@ -24,6 +24,7 @@ function PlayerTrackPreview({ track, className }: Props) {
             canPlay={true}
             isPlaying={false}
             onPlay={() => {}}
+            isCurrent={true}
           />
           <div className="col-span-2 flex min-w-0 items-center justify-between gap-3">
             <span className="truncate text-sm font-bold">{track.title}</span>

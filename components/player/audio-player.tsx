@@ -15,6 +15,7 @@ import PlayableThumbnail from "../playableThumbnail";
 import UserChip from "../user/userChip";
 import UsernameLink from "../user/usernameLink";
 import { useHorizontalSwipe } from "@/hooks/use-horizontal-swipe";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
 import PlayerTrackPreview from "./player-track-preview";
 
@@ -25,6 +26,7 @@ const formatTime = (seconds: number) => {
 
 function AudioPlayer() {
   const userContext = useContext(UserContext);
+  const requireLogin = useRequireLogin();
   const {
     currentTrack,
     isPlaying,
@@ -58,7 +60,7 @@ function AudioPlayer() {
   });
   const isWaitingForSwipe = swipe.phase === "waiting";
 
-  if (!userContext.user || !currentTrack) {
+  if (!currentTrack) {
     return null;
   }
 
@@ -75,6 +77,9 @@ function AudioPlayer() {
   const isLiked = likedTrack?.id === currentTrack.id ? likedTrack.isLiked : currentTrack.isLiked;
 
   const handleLike = async () => {
+    if (!requireLogin()) {
+      return;
+    }
     const response = await userContext.protectedFetch(toggleTrackLikeEndpoint(currentTrack.id), {
       method: "PATCH",
     });
@@ -106,6 +111,7 @@ function AudioPlayer() {
               canPlay={true}
               isPlaying={isPlaying}
               onPlay={togglePlay}
+              isCurrent={true}
             />
             <PlayableThumbnail
               className="hidden size-20 md:col-start-1 md:row-span-2 md:row-start-1 md:block"
@@ -115,6 +121,7 @@ function AudioPlayer() {
               canPlay={false}
               isPlaying={isPlaying}
               onPlay={togglePlay}
+              isCurrent={true}
             />
 
             <div className="col-span-2 col-start-2 row-start-1 flex min-w-0 items-center justify-between gap-3 md:col-span-5">
@@ -197,7 +204,7 @@ function AudioPlayer() {
                 variant="outline"
                 size="icon"
                 aria-label="Add to playlist"
-                onClick={() => setIsAddToPlaylistOpen(true)}
+                onClick={() => requireLogin() && setIsAddToPlaylistOpen(true)}
               >
                 <ListPlus />
               </Button>
