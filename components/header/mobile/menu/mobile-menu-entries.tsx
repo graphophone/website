@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import {
     ChatCircle,
     ClockCounterClockwise,
+    Gear,
     MusicNote,
     Playlist,
     SignIn,
@@ -83,6 +84,10 @@ function MobileMenuEntries() {
             <MobileMenuButton onClick={() => router.push(`/user/${userContext.user?.userId}/comments`)}>
                 <ChatCircle size={20} weight="fill" />
                 Comments
+            </MobileMenuButton>
+            <MobileMenuButton onClick={() => router.push("/settings/profile")}>
+                <Gear size={20} weight="fill" />
+                Settings
             </MobileMenuButton>
             <MobileThemeSwitch />
             <MobileMenuButton onClick={handleLogout}>

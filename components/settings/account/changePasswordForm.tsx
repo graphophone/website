@@ -10,8 +10,8 @@ import { useContext, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { CardContent } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { FormActions, SubmitButton } from "@/components/formActions"
+import PasswordInput from "@/components/passwordInput"
 
 function ChangePasswordForm() {
   const userContext = useContext(UserContext)
@@ -73,12 +73,11 @@ function ChangePasswordForm() {
                 <FieldLabel htmlFor="currentPassword">
                   Current password
                 </FieldLabel>
-                <Input
+                <PasswordInput
                   {...field}
                   id="currentPassword"
-                  type="password"
-                  autoComplete="off"
                   aria-invalid={fieldState.invalid}
+                  autoComplete="off"
                 />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
@@ -96,12 +95,11 @@ function ChangePasswordForm() {
                   <FieldLabel htmlFor="newPassword">
                     New password
                   </FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id="newPassword"
-                    type="password"
-                    autoComplete="off"
                     aria-invalid={fieldState.invalid}
+                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -117,12 +115,11 @@ function ChangePasswordForm() {
                   <FieldLabel htmlFor="confirmNewPassword">
                     Repeat new password
                   </FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id="confirmNewPassword"
-                    type="password"
-                    autoComplete="off"
                     aria-invalid={fieldState.invalid}
+                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
