@@ -68,6 +68,7 @@ export const playlistEndpoint = (playlistId: number) => `${playlistsBase}/${play
 export const togglePlaylistTrackEndpoint = (playlistId: number) =>
         `${playlistsBase}/${playlistId}/tracks`;
 export const playlistTracksEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}/tracks`;
+export const requestPlaylistPlayEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}/play`;
 export const togglePlaylistLikeEndpoint = (playlistId: number) =>
         `${playlistsBase}/${playlistId}/like`;
 export const playlistsForTrackEndpoint = (trackId: number, searchToken: string) =>

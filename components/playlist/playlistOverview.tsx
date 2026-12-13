@@ -10,7 +10,7 @@ import { formatTotalDuration } from "@/lib/units";
 import { formatCompactCount } from "@/lib/utils";
 import type { BasicPlaylistData, PlaylistLikeData } from "@/types/playlist/playlist";
 import { useRouter } from "next/navigation";
-import { Heart } from "phosphor-react";
+import { Heart, PlayCircle } from "phosphor-react";
 import { useContext, useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
@@ -143,6 +143,9 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
                 <span className="hidden md:inline">{playlist.isLiked ? "Liked" : "Like"}</span>
               </Button>
               <span className="flex items-center gap-1 text-foreground/70">
+                <PlayCircle />
+                {formatCompactCount(playlist.playCount)}
+                {" • "}
                 <Heart />
                 {formatCompactCount(playlist.likeCount)}
               </span>

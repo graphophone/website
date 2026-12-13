@@ -3,6 +3,9 @@ import * as z from 'zod';
 export const passwordSchema = z.string()
     .min(8, "Password must be at least 8 characters")
     .max(16, "Password must be at most 16 characters")
+    .refine(v => /^[\x00-\x7F]*$/.test(v), {
+        error: "Password must only include ASCII characters",
+    })
     .refine(v => v.toLowerCase() !== v, {
         error: "Password must include uppercase character",
     })
@@ -12,7 +15,7 @@ export const passwordSchema = z.string()
     .refine(v => /.*[0-9].*/.test(v), {
         error: "Password must include a number",
     })
-    .refine(v => /.*[ `!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~].*/.test(v), {
+    .refine(v => /[^A-Za-z0-9]/.test(v), {
         error: "Password must include special character",
     });
 

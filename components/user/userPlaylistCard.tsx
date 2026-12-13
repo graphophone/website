@@ -101,6 +101,7 @@ function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
           tracksCount={playlist.tracksCount}
           totalDurationSeconds={playlist.totalDurationSeconds}
           isLiked={playlist.isLiked}
+          playCount={playlist.playCount}
           likeCount={playlist.likeCount}
           onLike={handleLike}
         />

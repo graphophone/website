@@ -8,7 +8,7 @@ import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { isRequestError } from "@/lib/error";
 import { formatCreatedAt } from "@/lib/utils";
-import { canReuploadAudio, uploadStatusLabels } from "@/lib/track";
+import { canDeleteTrack, canReuploadAudio, uploadStatusLabels } from "@/lib/track";
 import { FullTrackData, TrackLikeData } from "@/types/track/track";
 import { useContext, useEffect, useState } from "react";
 import { Card, CardContent } from "../ui/card";
@@ -148,7 +148,7 @@ function TrackData({ trackId }: { trackId: number }) {
                 <TrackMenu
                   trackId={trackId}
                   isOwner={isOwner}
-                  isUploaded={isUploaded}
+                  canDelete={canDeleteTrack(trackData.uploadStatus)}
                   canReuploadAudio={canReuploadAudio(trackData.uploadStatus)}
                   onAudioReuploaded={handleAudioReuploaded}
                   onDeleted={() => router.push("/")}

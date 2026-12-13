@@ -2,13 +2,14 @@
 
 import { formatTotalDuration } from "@/lib/units";
 import { cn, formatCompactCount } from "@/lib/utils";
-import { Heart } from "phosphor-react";
+import { Heart, PlayCircle } from "phosphor-react";
 import { Button } from "../ui/button";
 
 interface Props {
   tracksCount: number;
   totalDurationSeconds: number;
   isLiked: boolean;
+  playCount: number;
   likeCount: number;
   onLike: () => void;
   className?: string;
@@ -18,6 +19,7 @@ function PlaylistActionsRow({
   tracksCount,
   totalDurationSeconds,
   isLiked,
+  playCount,
   likeCount,
   onLike,
   className,
@@ -38,6 +40,9 @@ function PlaylistActionsRow({
       </Button>
       <span className="flex items-center gap-1 text-foreground/70">
         {tracksCount} tracks
+        {" • "}
+        <PlayCircle />
+        {formatCompactCount(playCount)}
         {" • "}
         <Heart />
         {formatCompactCount(likeCount)}

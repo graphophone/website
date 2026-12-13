@@ -5,7 +5,7 @@ import { BasicTrackData } from "@/types/track/track";
 import { PlaylistTrackPage } from "@/types/playlist/playlist";
 import React, { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { ToastContext } from "./toastContext";
-import { playlistTracksEndpoint, requestTrackPlayEndpoint } from "@/constants/api";
+import { playlistTracksEndpoint, requestPlaylistPlayEndpoint, requestTrackPlayEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 
@@ -280,6 +280,9 @@ export function PlayerContextProvider({
     setQueueIndex(startIndex);
     setQueueLastId(result.lastId);
     setCurrentPlaylistId(playlistId);
+    if (startTrackId === undefined) {
+      void fetch(requestPlaylistPlayEndpoint(playlistId), { method: "POST" }).catch(() => null);
+    }
     await loadTrack(result.tracks[startIndex]);
   };
 
