@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
         source: '/api/:path*',
         destination: `${process.env.API_INTERNAL_URL}/:path*`,
       },
+      {
+        source: '/assets/:path*',
+        destination: `${process.env.NEXT_PUBLIC_INTERNAL_ASSETS_URL}/:path*`,
+      },
     ];
   }
 };
