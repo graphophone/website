@@ -6,6 +6,7 @@ export const refreshEndpoint = `${authBase}/refresh`;
 
 const userBase = '/api/users';
 export const meEndpoint = `${userBase}/me`;
+export const userEndpoint = (userId: number) => `${userBase}/${userId}`;
 export const myFullUserEndpoint = `${userBase}/me/full`;
 export const updateMeEndpoint = `${userBase}/me`;
 export const requestUploadAvatarEndpoint = `${userBase}/request-upload-image`;
@@ -24,6 +25,13 @@ export const searchUsersEndpoint = `${userBase}/search`;
 export const trendingUsersEndpoint = `${userBase}/trending`;
 
 export const feedEndpoint = '/api/feed';
+
+const notificationsBase = '/api/notifications';
+export const notificationsEndpoint = notificationsBase;
+export const unreadNotificationsCountEndpoint = `${notificationsBase}/unread-count`;
+export const markNotificationsReadEndpoint = `${notificationsBase}/read`;
+export const markNotificationReadEndpoint = (notificationId: number) =>
+        `${notificationsBase}/${notificationId}/read`;
 
 const categoriesBase = '/api/categories';
 export const searchCategoriesEndpoint = `${categoriesBase}`;

@@ -8,6 +8,7 @@ import { UserContextProvider } from "@/context/userContext";
 import { ToastContextProvider } from "@/context/toastContext";
 import { AssetContextProvider } from "@/context/assetContext";
 import { PlayerContextProvider } from "@/context/playerContext";
+import { NotificationsContextProvider } from "@/context/notificationsContext";
 import { ThemeProvider } from "next-themes";
 import BottomBar from "@/components/bottomBar";
 
@@ -47,6 +48,7 @@ export default function RootLayout({
         <UserContextProvider>
         <AssetContextProvider>
         <PlayerContextProvider>
+        <NotificationsContextProvider>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <div className="w-full h-max min-h-screen flex flex-col gap-4.5">
             <Header />
@@ -59,6 +61,7 @@ export default function RootLayout({
             <BottomBar />
           </div>
         </ThemeProvider>
+        </NotificationsContextProvider>
         </PlayerContextProvider>
         </AssetContextProvider>
         </UserContextProvider>

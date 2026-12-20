@@ -2,6 +2,7 @@
 
 import { BellSimple } from 'phosphor-react';
 import Link from 'next/link';
+import UnreadCountBadge from '@/components/notifications/unreadCountBadge';
 
 function NotificationsAction() {
     return (
@@ -10,7 +11,10 @@ function NotificationsAction() {
             className="w-full h-full flex justify-center items-center"
             aria-label="Notifications"
         >
-            <BellSimple color="var(--foreground)" weight="fill" size={16} />
+            <span className="relative flex">
+                <BellSimple color="var(--foreground)" weight="fill" size={16} />
+                <UnreadCountBadge />
+            </span>
         </Link>
     )
 }

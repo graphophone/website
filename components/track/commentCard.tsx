@@ -26,7 +26,7 @@ import { FormActions, ResetButton, SubmitButton } from "../formActions";
 
 interface Props {
   comment: CommentData;
-  header: React.ReactNode;
+  header?: React.ReactNode;
   isDateHidden?: boolean;
   isOwner: boolean;
   onUpdated: (content: string) => void;
@@ -134,55 +134,16 @@ function CommentCard({
 
   return (
     <div className="flex flex-col gap-2 py-3">
-      <div className="flex items-center justify-between gap-2">
-        {header}
-        <div className="flex items-center gap-2">
+      {(header || !isDateHidden) && (
+        <div className="flex items-center justify-between gap-2">
+          {header}
           {!isDateHidden && (
             <span className="text-xs text-foreground/70">
               {formatCreatedAt(comment.createdAt)}
             </span>
           )}
-          <Button
-            className="shrink-0 cursor-pointer text-foreground"
-            variant="ghost"
-            size="sm"
-            onClick={handleLike}
-            aria-label={comment.isLiked ? "Liked" : "Like"}
-          >
-            <Heart
-              className={comment.isLiked ? "fill-red-500 text-red-500" : undefined}
-              weight={comment.isLiked ? "fill" : "regular"}
-            />
-            {formatCompactCount(comment.likeCount)}
-          </Button>
-          {isOwner && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    className="shrink-0 cursor-pointer text-foreground"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Comment options"
-                  />
-                }
-              >
-                <DotsThree />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleEdit}>
-                  <Pencil />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
-                  <Trash />
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
         </div>
-      </div>
+      )}
 
       {isEditing ?
         <form onSubmit={form.handleSubmit(handleSave)}>
@@ -211,6 +172,48 @@ function CommentCard({
         </form> :
         <p className="text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">{comment.content}</p>
       }
+
+      <div className="flex items-center justify-end gap-2">
+        <Button
+          className="shrink-0 cursor-pointer text-foreground"
+          variant="ghost"
+          size="sm"
+          onClick={handleLike}
+          aria-label={comment.isLiked ? "Liked" : "Like"}
+        >
+          <Heart
+            className={comment.isLiked ? "fill-red-500 text-red-500" : undefined}
+            weight={comment.isLiked ? "fill" : "regular"}
+          />
+          {formatCompactCount(comment.likeCount)}
+        </Button>
+        {isOwner && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  className="shrink-0 cursor-pointer text-foreground"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Comment options"
+                />
+              }
+            >
+              <DotsThree />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleEdit}>
+                <Pencil />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
+                <Trash />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
 
       <ConfirmDialog
         isOpen={isDeleteDialogOpen}

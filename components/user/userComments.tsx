@@ -7,9 +7,9 @@ import { withLike } from "@/lib/comment";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { CommentsPage } from "@/types/comment/comment";
 import type { BasicUserData } from "@/types/user/profile";
-import Link from "next/link";
 import { useCallback, useContext } from "react";
 import CommentCard from "../track/commentCard";
+import TrackChip from "../track/trackChip";
 import { Spinner } from "../ui/spinner";
 
 const commentsTexts = {
@@ -72,15 +72,7 @@ function UserComments({ profile }: { profile: BasicUserData }) {
               <CommentCard
                 key={item.commentId}
                 comment={item}
-                header={item.track && (
-                  <Link
-                    href={`/tracks/${item.track.id}`}
-                    className="min-w-0 truncate font-bold hover:brightness-75"
-                    title={item.track.title}
-                  >
-                    {item.track.title}
-                  </Link>
-                )}
+                header={item.track && <TrackChip track={item.track} />}
                 isOwner={isOwner}
                 onUpdated={content => updateComment(item.commentId, content)}
                 onLikeToggled={isLiked => toggleCommentLike(item.commentId, isLiked)}
