@@ -10,6 +10,7 @@ import { removeDeletedNotifications } from "@/lib/notification";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { NotificationsPage } from "@/types/notification/notification";
 import { useCallback, useContext } from "react";
+import EmptyState from "../emptyState";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { Spinner } from "../ui/spinner";
@@ -80,7 +81,7 @@ function Notifications() {
             </p>
           )}
           {isEmpty ? (
-            <p>You don&apos;t have any notifications yet</p>
+            <EmptyState label="You don't have any notifications yet" />
           ) : (
             <>
               <div className="flex flex-col divide-y">

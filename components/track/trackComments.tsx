@@ -13,6 +13,7 @@ import { commentSchema, type CommentForm } from "@/types/comment/forms";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useContext, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import EmptyState from "../emptyState";
 import CommentCard from "./commentCard";
 import UserChip from "../user/userChip";
 import { Field, FieldError } from "../ui/field";
@@ -135,7 +136,7 @@ function TrackComments({ trackId }: { trackId: number }) {
             </p>
           )}
           {isEmpty ? (
-            <p className="text-sm text-foreground">{commentsTexts.empty}</p>
+            <EmptyState label={commentsTexts.empty} />
           ) : (
             <>
               <div className="flex flex-col divide-y">

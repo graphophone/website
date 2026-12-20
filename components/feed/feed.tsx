@@ -15,6 +15,7 @@ import type { FollowData } from "@/types/user/profile";
 import { Fragment, useContext } from "react";
 import RecentActions from "../action/recentActions";
 import CarouselSection from "../carousel/carouselSection";
+import EmptyState from "../emptyState";
 import PlaylistCarouselCard from "../carousel/playlistCarouselCard";
 import TrackCarouselCard from "../carousel/trackCarouselCard";
 import UserCarouselCard from "../carousel/userCarouselCard";
@@ -91,10 +92,13 @@ function Feed() {
   }
 
   return (
-    <div className="flex w-full flex-col divide-y">
-      {trendingSections.map(section => (
-        <Fragment key={section.id}>{section.content}</Fragment>
-      ))}
+    <div className="flex w-full grow flex-col">
+      <div className="peer flex flex-col divide-y">
+        {trendingSections.map(section => (
+          <Fragment key={section.id}>{section.content}</Fragment>
+        ))}
+      </div>
+      <EmptyState label="Nothing is trending right now" className="hidden peer-empty:flex" />
     </div>
   );
 }

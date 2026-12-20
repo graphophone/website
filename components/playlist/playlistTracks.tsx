@@ -10,6 +10,7 @@ import type { BasicTrackData } from "@/types/track/track";
 import type { PlaylistTrackPage } from "@/types/playlist/playlist";
 import { useCallback, useContext } from "react";
 import { MinusCircle } from "phosphor-react";
+import EmptyState from "../emptyState";
 import TrackCard from "../track/trackCard";
 import { DropdownMenuItem } from "../ui/dropdown-menu";
 import { Spinner } from "../ui/spinner";
@@ -71,7 +72,7 @@ function PlaylistTracks({ playlistId, isOwner }: { playlistId: number; isOwner: 
         </p>
       )}
       {isEmpty ? (
-        <p className="text-sm text-foreground">{tracksTexts.empty}</p>
+        <EmptyState label={tracksTexts.empty} />
       ) : (
         <>
           <div className="flex flex-col divide-y">

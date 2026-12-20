@@ -19,12 +19,12 @@ async function UserProfileLayout(props: Props) {
   }
   const profile: FullUserData = await res.json();
   return (
-    <Card className="w-full h-max py-0 gap-0 flex flex-col">
+    <Card className="w-full py-0 gap-0 flex flex-col">
       <UserProfileCard profile={profile} />
 
       <UserProfileSections userId={Number(userId)} />
 
-      <div className="w-full px-4 py-4 md:px-16">
+      <div className="flex w-full grow flex-col px-4 py-4 md:px-16">
         {props.children}
       </div>
     </Card>

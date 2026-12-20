@@ -6,6 +6,7 @@ import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { BasicPlaylistPage } from "@/types/playlist/playlist";
 import type { BasicUserData } from "@/types/user/profile";
 import { useCallback } from "react";
+import EmptyState from "../emptyState";
 import UserPlaylistCard from "./userPlaylistCard";
 import { Spinner } from "../ui/spinner";
 
@@ -44,18 +45,18 @@ function UserPlaylists({ profile, liked = false }: Props) {
   }
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex w-full grow flex-col">
       {hasError && (
         <p className="text-sm text-destructive">
           {playlists.length === 0 ? playlistsTexts.loadError : playlistsTexts.loadMoreError}
         </p>
       )}
       {isEmpty ? (
-        <p>
-          {liked ?
+        <EmptyState
+          label={liked ?
             `${profile.username} hasn't liked any playlists yet` :
             `${profile.username} hasn't created any playlists yet`}
-        </p>
+        />
       ) : (
         <>
           <div className="flex flex-col divide-y">

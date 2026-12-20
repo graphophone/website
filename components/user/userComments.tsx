@@ -8,6 +8,7 @@ import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { CommentsPage } from "@/types/comment/comment";
 import type { BasicUserData } from "@/types/user/profile";
 import { useCallback, useContext } from "react";
+import EmptyState from "../emptyState";
 import CommentCard from "../track/commentCard";
 import TrackChip from "../track/trackChip";
 import { Spinner } from "../ui/spinner";
@@ -57,14 +58,14 @@ function UserComments({ profile }: { profile: BasicUserData }) {
   }
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex w-full grow flex-col">
       {hasError && (
         <p className="text-sm text-destructive">
           {comments.length === 0 ? commentsTexts.loadError : commentsTexts.loadMoreError}
         </p>
       )}
       {isEmpty ? (
-        <p>{profile.username} hasn&apos;t left any comments yet</p>
+        <EmptyState label={`${profile.username} hasn't left any comments yet`} />
       ) : (
         <>
           <div className="flex flex-col divide-y">
