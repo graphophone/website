@@ -187,6 +187,7 @@ export function PlayerContextProvider({
 
     const res = await fetch(requestTrackPlayEndpoint(track.id), {
       method: "POST",
+      credentials: "include",
     });
     if (isStale()) {
       return;
@@ -281,7 +282,13 @@ export function PlayerContextProvider({
     setQueueLastId(result.lastId);
     setCurrentPlaylistId(playlistId);
     if (startTrackId === undefined) {
-      void fetch(requestPlaylistPlayEndpoint(playlistId), { method: "POST" }).catch(() => null);
+      void fetch(
+        requestPlaylistPlayEndpoint(playlistId),
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      ).catch(() => {});
     }
     await loadTrack(result.tracks[startIndex]);
   };

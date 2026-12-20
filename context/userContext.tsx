@@ -80,6 +80,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
     const login = async (data: LoginForm) => {
         const res = await fetch(loginEndpoint, {
             method: "POST",
+            credentials: "include",
             body: JSON.stringify(data),
             headers: {
                 "Content-Type": "application/json",
@@ -96,6 +97,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
     const signUp = async (data: SignUpForm) => {
         const res = await fetch(signUpEndpoint, {
             method: "POST",
+            credentials: "include",
             body: JSON.stringify({
                 username: data.username,
                 email: data.email,

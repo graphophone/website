@@ -38,6 +38,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
       setIsLoading(true);
       const res = await fetch(playlistEndpoint(playlistId), {
         method: "GET",
+        credentials: "include",
       });
 
       if (isRequestError(res)) {

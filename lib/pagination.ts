@@ -28,7 +28,13 @@ export async function fetchPage<P>(
     }
   }
 
-  const response = await request(`${endpoint}?${params}`, { method: "GET" }).catch(() => null);
+  const response = await request(
+    `${endpoint}?${params}`,
+    {
+      method: "GET",
+      credentials: "include",
+    })
+      .catch(() => null);
   if (response === null || isRequestError(response)) {
     return null;
   }
