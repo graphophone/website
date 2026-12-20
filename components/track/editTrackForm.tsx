@@ -13,15 +13,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useContext, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button } from "../ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "../ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from "../ui/input-group";
-import { Spinner } from "../ui/spinner";
 import CategoriesSelect from "../upload-track/categoriesSelect";
 import ThumbnailUpload from "../upload-track/thumbnailUpload";
 import VisibilitySelect from "../visibilitySelect";
+import { FormActions, ResetButton, SubmitButton } from "../formActions";
 
 function EditTrackForm({ trackData }: { trackData: FullTrackData }) {
   const router = useRouter();
@@ -38,7 +37,8 @@ function EditTrackForm({ trackData }: { trackData: FullTrackData }) {
       visibility: toVisibility(trackData.isVisible),
       thumbnail: undefined,
     },
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const handleSubmit = async (data: EditTrackForm) => {
@@ -143,6 +143,7 @@ function EditTrackForm({ trackData }: { trackData: FullTrackData }) {
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel htmlFor="categories">Categories for the track</FieldLabel>
                       <CategoriesSelect
+                        id="categories"
                         selected={field.value}
                         invalid={fieldState.invalid}
                         onChange={(value: CategoryData[]) => field.onChange(value)}
@@ -194,28 +195,11 @@ function EditTrackForm({ trackData }: { trackData: FullTrackData }) {
           </form>
         </fieldset>
       </CardContent>
-      <CardFooter className="gap-2.5">
-        <Button
-          className="cursor-pointer relative"
-          disabled={!form.formState.isValid || isLoading}
-          type="submit"
-          form="edit-track-form"
-        >
-          {isLoading && (
-            <div className="absolute w-full h-full flex items-center justify-center">
-              <Spinner />
-            </div>
-          )}
-          <span className={isLoading ? "opacity-0" : ""}>Save</span>
-        </Button>
-        <Button
-          className="cursor-pointer"
-          variant="outline"
-          type="button"
-          onClick={() => form.reset()}
-        >
-          Reset
-        </Button>
+      <CardFooter>
+        <FormActions>
+          <SubmitButton isLoading={isLoading} form="edit-track-form">Save</SubmitButton>
+          <ResetButton onReset={() => form.reset()} disabled={isLoading} />
+        </FormActions>
       </CardFooter>
     </Card>
   );

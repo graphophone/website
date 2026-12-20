@@ -4,11 +4,12 @@ import { togglePlaylistLikeEndpoint } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { isRequestError } from "@/lib/error";
 import type { BasicPlaylistData, PlaylistLikeData } from "@/types/playlist/playlist";
-import Link from "next/link";
 import { useContext, useState } from "react";
 import PlayableThumbnail from "../playableThumbnail";
+import PlayableLink from "../playableLink";
 import PrivateBadge from "../privateBadge";
 import PlaylistActionsRow from "../playlist/playlistActionsRow";
 import PlaylistMenu from "../playlist/playlistMenu";
@@ -23,12 +24,17 @@ interface Props {
 function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
+  const requireLogin = useRequireLogin();
   const { currentPlaylistId, isPlaying, playPlaylist, togglePlay } = useContext(PlayerContext);
   const [playlist, setPlaylist] = useState(initialPlaylist);
   const isCurrent = currentPlaylistId === playlist.id;
   const isOwner = !!playlist.uploader && userContext.user?.userId === playlist.uploader.userId;
+  const handlePlay = () => (isCurrent ? togglePlay() : void playPlaylist(playlist.id));
 
   const handleLike = async () => {
+    if (!requireLogin()) {
+      return;
+    }
     const response = await userContext.protectedFetch(togglePlaylistLikeEndpoint(playlist.id), {
       method: "PATCH",
     });
@@ -55,18 +61,20 @@ function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
           emptyAlt="empty playlist thumbnail"
           canPlay={true}
           isPlaying={isCurrent && isPlaying}
-          onPlay={() => (isCurrent ? togglePlay() : void playPlaylist(playlist.id))}
+          onPlay={handlePlay}
+          isCurrent={isCurrent}
         />
 
         <div className="flex min-w-0 flex-col gap-0.5 md:gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <Link
+            <PlayableLink
               href={`/playlist/${playlist.id}`}
               className="min-w-0 flex-1 truncate text-lg font-bold hover:brightness-75 md:text-xl"
               title={playlist.name}
+              onPlay={handlePlay}
             >
               {playlist.name}
-            </Link>
+            </PlayableLink>
             {!playlist.isVisible && <PrivateBadge />}
             {isOwner && (
               <PlaylistMenu
@@ -93,6 +101,7 @@ function UserPlaylistCard({ playlist: initialPlaylist, onDeleted }: Props) {
           tracksCount={playlist.tracksCount}
           totalDurationSeconds={playlist.totalDurationSeconds}
           isLiked={playlist.isLiked}
+          playCount={playlist.playCount}
           likeCount={playlist.likeCount}
           onLike={handleLike}
         />

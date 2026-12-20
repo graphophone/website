@@ -1,7 +1,6 @@
 "use client"
 
 import EditProfileForms from "@/components/settings/profile/editProfileForms";
-import SecuritySettings from "@/components/settings/security/securitySettings";
 import { Spinner } from "@/components/ui/spinner";
 import { myFullUserEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
@@ -50,12 +49,7 @@ function ProfileSettingsPage() {
     return <></>;
   }
 
-  return (
-    <div className="w-full min-h-full flex flex-col gap-4.5">
-      <EditProfileForms fullProfile={fullProfile} />
-      <SecuritySettings />
-    </div>
-  )
+  return <EditProfileForms fullProfile={fullProfile} />;
 }
 
 export default ProfileSettingsPage

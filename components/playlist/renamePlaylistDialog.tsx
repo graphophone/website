@@ -8,11 +8,10 @@ import { EditPlaylistForm, editPlaylistSchema } from "@/types/playlist/forms";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useContext, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Field, FieldError } from "../ui/field";
 import { Input } from "../ui/input";
-import { Spinner } from "../ui/spinner";
+import { SubmitButton } from "../formActions";
 
 interface Props {
   playlistId: number;
@@ -32,7 +31,8 @@ function RenamePlaylistDialog({ playlistId, name, isOpen, onOpenChange, onRename
     defaultValues: {
       name,
     },
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -92,18 +92,7 @@ function RenamePlaylistDialog({ playlistId, name, isOpen, onOpenChange, onRename
             )}
           />
           <DialogFooter>
-            <Button
-              type="submit"
-              className="cursor-pointer relative"
-              disabled={!form.formState.isValid || !form.formState.isDirty || isLoading}
-            >
-              {isLoading && (
-                <div className="absolute w-full h-full flex items-center justify-center">
-                  <Spinner />
-                </div>
-              )}
-              <span className={isLoading ? "opacity-0" : ""}>Save</span>
-            </Button>
+            <SubmitButton isLoading={isLoading}>Save</SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>

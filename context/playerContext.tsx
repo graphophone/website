@@ -5,7 +5,7 @@ import { BasicTrackData } from "@/types/track/track";
 import { PlaylistTrackPage } from "@/types/playlist/playlist";
 import React, { createContext, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
 import { ToastContext } from "./toastContext";
-import { playlistTracksEndpoint, requestTrackPlayEndpoint } from "@/constants/api";
+import { playlistTracksEndpoint, requestPlaylistPlayEndpoint, requestTrackPlayEndpoint } from "@/constants/api";
 import { isRequestError } from "@/lib/error";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 
@@ -27,6 +27,7 @@ export interface IPlayerContext {
   seek: (seconds: number) => void;
   playNextTrack: () => Promise<void>;
   playPreviousTrack: () => Promise<void>;
+  stopPlayer: () => void;
 }
 
 export const PlayerContext = createContext<IPlayerContext>({
@@ -61,6 +62,9 @@ export const PlayerContext = createContext<IPlayerContext>({
     throw new Error("Function not implemented.");
   },
   playPreviousTrack: () => {
+    throw new Error("Function not implemented.");
+  },
+  stopPlayer: () => {
     throw new Error("Function not implemented.");
   },
 });
@@ -183,6 +187,7 @@ export function PlayerContextProvider({
 
     const res = await fetch(requestTrackPlayEndpoint(track.id), {
       method: "POST",
+      credentials: "include",
     });
     if (isStale()) {
       return;
@@ -276,6 +281,15 @@ export function PlayerContextProvider({
     setQueueIndex(startIndex);
     setQueueLastId(result.lastId);
     setCurrentPlaylistId(playlistId);
+    if (startTrackId === undefined) {
+      void fetch(
+        requestPlaylistPlayEndpoint(playlistId),
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      ).catch(() => {});
+    }
     await loadTrack(result.tracks[startIndex]);
   };
 
@@ -355,6 +369,19 @@ export function PlayerContextProvider({
     await loadTrack(queue[queueIndex - 1]);
   };
 
+  const stopPlayer = () => {
+    loadIdRef.current++;
+    destroyHls();
+    setCurrentTrack(null);
+    setCurrentPlaylistId(null);
+    setQueue([]);
+    setQueueIndex(0);
+    setQueueLastId(null);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+  };
+
   const onTrackEnded = useEffectEvent(() => {
     void playNextTrack();
   });
@@ -390,6 +417,7 @@ export function PlayerContextProvider({
         seek,
         playNextTrack,
         playPreviousTrack,
+        stopPlayer,
       }}
     >
       {children}

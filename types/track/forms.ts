@@ -4,7 +4,7 @@ import { visibilitySchema } from '../visibility/visibility';
 export const uploadTrackSchema = z.object({
     title: z.string()
         .min(3, "Track title must be at least 3 characters")
-        .max(64, "Track title must be at most  characters"),
+        .max(64, "Track title must be at most 64 characters"),
     description: z.string()
         .max(360, "Description must be at most 360 characters")
         .optional(),
@@ -14,8 +14,8 @@ export const uploadTrackSchema = z.object({
             name: z.string(),
         }),
     )
-        .min(1)
-        .max(3),
+        .min(1, "Select at least 1 category")
+        .max(3, "Select at most 3 categories"),
     visibility: visibilitySchema,
     thumbnail: z.instanceof(File)
         .refine(
@@ -26,7 +26,7 @@ export const uploadTrackSchema = z.object({
             { error: "Invalid image" },
         )
         .optional(),
-    audio: z.instanceof(File)
+    audio: z.instanceof(File, { error: "Audio file is required" })
         .refine(
             file => !!file,
             { error: "Audio file is required" },

@@ -3,7 +3,6 @@
 import { UserContext } from "@/context/userContext";
 import { withLike } from "@/lib/comment";
 import type { CommentData } from "@/types/comment/comment";
-import Link from "next/link";
 import { useContext, useState } from "react";
 import CommentCard from "../track/commentCard";
 
@@ -20,15 +19,6 @@ function CommentActionCard({ comment: initialComment, onDeleted }: Props) {
   return (
     <CommentCard
       comment={comment}
-      header={comment.track && (
-        <Link
-          href={`/tracks/${comment.track.id}`}
-          className="min-w-0 truncate font-bold hover:brightness-75"
-          title={comment.track.title}
-        >
-          {comment.track.title}
-        </Link>
-      )}
       isDateHidden
       isOwner={isOwner}
       onUpdated={content => setComment(currentComment => ({ ...currentComment, content }))}

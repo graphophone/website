@@ -10,11 +10,13 @@ import CarouselCard from "./carouselCard";
 function PlaylistCarouselCard({ playlist }: { playlist: BasicPlaylistData }) {
   const { currentPlaylistId, isPlaying, playPlaylist, togglePlay } = useContext(PlayerContext);
   const isCurrent = currentPlaylistId === playlist.id;
+  const handlePlay = () => (isCurrent ? togglePlay() : void playPlaylist(playlist.id));
 
   return (
     <CarouselCard
       href={`/playlist/${playlist.id}`}
       title={playlist.name}
+      onPlay={handlePlay}
       image={
         <PlayableThumbnail
           className="aspect-square w-full"
@@ -23,7 +25,8 @@ function PlaylistCarouselCard({ playlist }: { playlist: BasicPlaylistData }) {
           emptyAlt="empty playlist thumbnail"
           canPlay={true}
           isPlaying={isCurrent && isPlaying}
-          onPlay={() => (isCurrent ? togglePlay() : void playPlaylist(playlist.id))}
+          onPlay={handlePlay}
+          isCurrent={isCurrent}
         />
       }
     >

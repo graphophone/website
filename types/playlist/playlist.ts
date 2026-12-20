@@ -8,6 +8,7 @@ export interface BasicPlaylistData {
     thumbnailUrl?: string;
     tracksCount: number;
     totalDurationSeconds: number;
+    playCount: number;
     likeCount: number;
     isLiked: boolean;
     isVisible: boolean;

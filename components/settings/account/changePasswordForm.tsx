@@ -8,11 +8,10 @@ import { ChangePasswordForm as ChangePasswordFormData, changePasswordSchema } fr
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useContext, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
-import { Button } from "@/components/ui/button"
 import { CardContent } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Spinner } from "@/components/ui/spinner"
+import { FormActions, SubmitButton } from "@/components/formActions"
+import PasswordInput from "@/components/passwordInput"
 
 function ChangePasswordForm() {
   const userContext = useContext(UserContext)
@@ -26,7 +25,8 @@ function ChangePasswordForm() {
       newPassword: "",
       confirmNewPassword: "",
     },
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   })
 
   const handleSubmit = async (data: ChangePasswordFormData) => {
@@ -73,12 +73,11 @@ function ChangePasswordForm() {
                 <FieldLabel htmlFor="currentPassword">
                   Current password
                 </FieldLabel>
-                <Input
+                <PasswordInput
                   {...field}
                   id="currentPassword"
-                  type="password"
-                  autoComplete="off"
                   aria-invalid={fieldState.invalid}
+                  autoComplete="off"
                 />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
@@ -90,17 +89,17 @@ function ChangePasswordForm() {
             <Controller
               name="newPassword"
               control={form.control}
+              rules={{ deps: ["confirmNewPassword"] }}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="newPassword">
                     New password
                   </FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id="newPassword"
-                    type="password"
-                    autoComplete="off"
                     aria-invalid={fieldState.invalid}
+                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -116,12 +115,11 @@ function ChangePasswordForm() {
                   <FieldLabel htmlFor="confirmNewPassword">
                     Repeat new password
                   </FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id="confirmNewPassword"
-                    type="password"
-                    autoComplete="off"
                     aria-invalid={fieldState.invalid}
+                    autoComplete="off"
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
@@ -131,18 +129,9 @@ function ChangePasswordForm() {
             />
           </div>
         </FieldGroup>
-        <Button
-          className="w-fit self-end cursor-pointer relative"
-          disabled={!form.formState.isValid || isLoading}
-          type="submit"
-        >
-          {isLoading && (
-            <div className="absolute w-full h-full flex items-center justify-center">
-              <Spinner />
-            </div>
-          )}
-          <span className={isLoading ? "opacity-0" : ""}>Change password</span>
-        </Button>
+        <FormActions>
+          <SubmitButton isLoading={isLoading}>Change password</SubmitButton>
+        </FormActions>
       </CardContent>
     </form>
   )

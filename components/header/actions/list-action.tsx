@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { UserContext } from '@/context/userContext'
 import { useRouter } from 'next/navigation'
-import { ChatCircle, ClockCounterClockwise, List, MusicNote, Playlist, SignOut, ThumbsUp, UsersThree } from 'phosphor-react'
+import { ChatCircle, ClockCounterClockwise, Gear, List, MusicNote, Playlist, SignOut, ThumbsUp, UsersThree } from 'phosphor-react'
 import React, { useContext } from 'react'
 
 export function ListAction() {
@@ -57,6 +57,10 @@ export function ListAction() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <ListActionItem onClick={() => router.push('/settings/profile')}>
+            <Gear weight="fill" />
+            <span className="text-sm">Settings</span>
+          </ListActionItem>
           <ListActionItem
             variant="destructive"
             onClick={handleLogout}

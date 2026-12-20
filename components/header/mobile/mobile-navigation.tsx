@@ -6,6 +6,7 @@ import { useContext } from "react"
 import { BellSimple, House, MagnifyingGlass } from "phosphor-react"
 import { UserContext } from "@/context/userContext"
 import { Button } from "@/components/ui/button"
+import UnreadCountBadge from "@/components/notifications/unreadCountBadge"
 import MobileAddMenu from "./mobile-add-menu"
 import MobileMenu from "./menu/mobile-menu"
 
@@ -61,11 +62,14 @@ function MobileNavigation() {
                     <MobileAddMenu />
 
                     <MobileNavigationLink href="/notifications" label="Notifications">
-                        <BellSimple
-                            size={28}
-                            color={isNotifications ? "var(--primary)" : "var(--foreground)"}
-                            weight={isNotifications ? "fill" : "regular"}
-                        />
+                        <span className="relative flex">
+                            <BellSimple
+                                size={28}
+                                color={isNotifications ? "var(--primary)" : "var(--foreground)"}
+                                weight={isNotifications ? "fill" : "regular"}
+                            />
+                            <UnreadCountBadge />
+                        </span>
                     </MobileNavigationLink>
                 </>
             )}

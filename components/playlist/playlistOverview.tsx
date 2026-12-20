@@ -4,12 +4,13 @@ import { playlistEndpoint, togglePlaylistLikeEndpoint } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { isRequestError } from "@/lib/error";
 import { formatTotalDuration } from "@/lib/units";
 import { formatCompactCount } from "@/lib/utils";
 import type { BasicPlaylistData, PlaylistLikeData } from "@/types/playlist/playlist";
 import { useRouter } from "next/navigation";
-import { Heart } from "phosphor-react";
+import { Heart, PlayCircle } from "phosphor-react";
 import { useContext, useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
@@ -24,6 +25,7 @@ import type { PlaylistUpdate } from "./editPlaylistDialog";
 function PlaylistOverview({ playlistId }: { playlistId: number }) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
+  const requireLogin = useRequireLogin();
   const { currentPlaylistId, isPlaying, playPlaylist, togglePlay } = useContext(PlayerContext);
   const router = useRouter();
   const [playlist, setPlaylist] = useState<BasicPlaylistData | null>(null);
@@ -36,6 +38,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
       setIsLoading(true);
       const res = await fetch(playlistEndpoint(playlistId), {
         method: "GET",
+        credentials: "include",
       });
 
       if (isRequestError(res)) {
@@ -60,6 +63,9 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
   };
 
   const handleLike = async () => {
+    if (!requireLogin()) {
+      return;
+    }
     const response = await userContext.protectedFetch(togglePlaylistLikeEndpoint(playlistId), {
       method: "PATCH",
     });
@@ -96,6 +102,7 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
             canPlay={true}
             isPlaying={isCurrent && isPlaying}
             onPlay={() => (isCurrent ? togglePlay() : void playPlaylist(playlist.id))}
+            isCurrent={isCurrent}
           />
 
           <div className="min-w-0 flex flex-1 flex-col gap-2">
@@ -137,6 +144,9 @@ function PlaylistOverview({ playlistId }: { playlistId: number }) {
                 <span className="hidden md:inline">{playlist.isLiked ? "Liked" : "Like"}</span>
               </Button>
               <span className="flex items-center gap-1 text-foreground/70">
+                <PlayCircle />
+                {formatCompactCount(playlist.playCount)}
+                {" • "}
                 <Heart />
                 {formatCompactCount(playlist.likeCount)}
               </span>

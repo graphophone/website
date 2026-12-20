@@ -10,9 +10,8 @@ import { FullUserData } from "@/types/user/profile";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useContext, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
 import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
+import { FormActions, ResetButton, SubmitButton } from "@/components/formActions";
 import EditProfileImageForm from "./editImageForm";
 import EditProfileInformationForm from "./editProfileInformationForm";
 
@@ -43,7 +42,8 @@ function EditProfileForms({ fullProfile }: Props) {
       country: fullProfile.country ?? "",
       city: fullProfile.city ?? "",
     },
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const resolveImage = (image: File | null, setResolvedImage: (image: string | null) => void) => {
@@ -143,10 +143,6 @@ function EditProfileForms({ fullProfile }: Props) {
     setIsLoading(false);
   };
 
-  const hasChanges = form.formState.isDirty
-    || resolvedAvatar !== savedAvatar
-    || resolvedBanner !== savedBanner;
-
   const reset = () => {
     form.reset();
     setResolvedAvatar(savedAvatar);
@@ -180,28 +176,11 @@ function EditProfileForms({ fullProfile }: Props) {
           }}
         />
         <EditProfileInformationForm form={form} />
-        <CardFooter className="w-full flex gap-2 justify-end">
-          <Button
-            className="cursor-pointer relative"
-            disabled={!form.formState.isValid || !hasChanges || isLoading}
-            type="submit"
-          >
-            {isLoading && (
-              <div className="absolute w-full h-full flex items-center justify-center">
-                <Spinner />
-              </div>
-            )}
-            <span className={isLoading ? "opacity-0" : ""}>Save</span>
-          </Button>
-          <Button
-            className="cursor-pointer"
-            variant="outline"
-            type="button"
-            onClick={reset}
-            disabled={isLoading}
-          >
-            Reset
-          </Button>
+        <CardFooter>
+          <FormActions>
+            <SubmitButton isLoading={isLoading}>Save</SubmitButton>
+            <ResetButton onReset={reset} disabled={isLoading} />
+          </FormActions>
         </CardFooter>
       </Card>
     </form>

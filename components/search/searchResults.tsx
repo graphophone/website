@@ -4,6 +4,7 @@ import { useCursorList } from "@/hooks/use-cursor-list";
 import { fetchSearchPage, getSearchLimits, toSearchEntries } from "@/lib/search";
 import type { SearchCursor, SearchEntry, SearchTab } from "@/types/search/search";
 import { useCallback } from "react";
+import EmptyState from "../emptyState";
 import TrackCard from "../track/trackCard";
 import UserCard from "../user/userCard";
 import UserPlaylistCard from "../user/userPlaylistCard";
@@ -70,7 +71,7 @@ function SearchResults({ searchToken, tab }: Props) {
   };
 
   if (!searchToken) {
-    return <p>{searchTexts.noSearchToken}</p>;
+    return <EmptyState label={searchTexts.noSearchToken} />;
   }
 
   if (isLoading) {
@@ -78,10 +79,10 @@ function SearchResults({ searchToken, tab }: Props) {
   }
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex w-full grow flex-col">
       {hasError && <p className="text-sm text-destructive">{searchTexts.error}</p>}
       {isEmpty ? (
-        <p>{searchTexts.empty[tab](searchToken)}</p>
+        <EmptyState label={searchTexts.empty[tab](searchToken)} />
       ) : (
         <>
           <div className="flex flex-col divide-y">

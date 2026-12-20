@@ -1,11 +1,14 @@
-const authBase = '/api/auth';
+const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+const authBase = `${apiUrl}/auth`;
 export const loginEndpoint = `${authBase}/login`;
 export const signUpEndpoint = `${authBase}/sign-up`;
 export const logoutEndpoint = `${authBase}/logout`;
 export const refreshEndpoint = `${authBase}/refresh`;
 
-const userBase = '/api/users';
+const userBase = `${apiUrl}/users`;
 export const meEndpoint = `${userBase}/me`;
+export const userEndpoint = (userId: number) => `${userBase}/${userId}`;
 export const myFullUserEndpoint = `${userBase}/me/full`;
 export const updateMeEndpoint = `${userBase}/me`;
 export const requestUploadAvatarEndpoint = `${userBase}/request-upload-image`;
@@ -23,13 +26,20 @@ export const updatePasswordEndpoint = `${userBase}/me/password`;
 export const searchUsersEndpoint = `${userBase}/search`;
 export const trendingUsersEndpoint = `${userBase}/trending`;
 
-export const feedEndpoint = '/api/feed';
+export const feedEndpoint = `${apiUrl}/feed`;
 
-const categoriesBase = '/api/categories';
+const notificationsBase = `${apiUrl}/notifications`;
+export const notificationsEndpoint = notificationsBase;
+export const unreadNotificationsCountEndpoint = `${notificationsBase}/unread-count`;
+export const markNotificationsReadEndpoint = `${notificationsBase}/read`;
+export const markNotificationReadEndpoint = (notificationId: number) =>
+        `${notificationsBase}/${notificationId}/read`;
+
+const categoriesBase = `${apiUrl}/categories`;
 export const searchCategoriesEndpoint = `${categoriesBase}`;
 
-const tracksBase = '/api/tracks';
-export const createTrackEndpoint = `${tracksBase}/`;
+const tracksBase = `${apiUrl}/tracks`;
+export const createTrackEndpoint = `${tracksBase}`;
 export const requestUploadThumbnailEndpoint = (trackId: number) =>
         `${tracksBase}/request-upload-image/${trackId}`;
 export const removeThumbnailEndpoint = (trackId: number) =>
@@ -53,21 +63,22 @@ export const searchTracksEndpoint = `${tracksBase}/search`;
 export const trendingTracksEndpoint = `${tracksBase}/trending`;
 export const recommendedTracksEndpoint = `${tracksBase}/recommended`;
 
-const commentsBase = '/api/comments';
-export const createCommentEndpoint = `${commentsBase}/`;
+const commentsBase = `${apiUrl}/comments`;
+export const createCommentEndpoint = `${commentsBase}`;
 export const commentEndpoint = (commentId: number) => `${commentsBase}/${commentId}`;
 export const toggleCommentLikeEndpoint = (commentId: number) => `${commentsBase}/${commentId}/like`;
 export const trackCommentsEndpoint = (trackId: number) => `${commentsBase}/track/${trackId}`;
 export const userCommentsEndpoint = (userId: number) => `${commentsBase}/user/${userId}`;
 
-const playlistsBase = '/api/playlists';
-export const createPlaylistEndpoint = `${playlistsBase}/`;
+const playlistsBase = `${apiUrl}/playlists`;
+export const createPlaylistEndpoint = `${playlistsBase}`;
 export const userPlaylistsEndpoint = (userId: number) => `${playlistsBase}/user/${userId}`;
 export const userLikedPlaylistsEndpoint = (userId: number) => `${playlistsBase}/user/${userId}/liked`;
 export const playlistEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}`;
 export const togglePlaylistTrackEndpoint = (playlistId: number) =>
         `${playlistsBase}/${playlistId}/tracks`;
 export const playlistTracksEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}/tracks`;
+export const requestPlaylistPlayEndpoint = (playlistId: number) => `${playlistsBase}/${playlistId}/play`;
 export const togglePlaylistLikeEndpoint = (playlistId: number) =>
         `${playlistsBase}/${playlistId}/like`;
 export const playlistsForTrackEndpoint = (trackId: number, searchToken: string) =>

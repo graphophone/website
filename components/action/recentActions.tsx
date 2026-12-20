@@ -6,6 +6,7 @@ import { removeDeletedActions, toActionsEntries } from "@/lib/action";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { ActionsSection, RecentActionsCursor, RecentActionsPage } from "@/types/action/action";
 import { Fragment, useCallback, useContext } from "react";
+import EmptyState from "../emptyState";
 import { Spinner } from "../ui/spinner";
 import RecentActionCard from "./recentActionCard";
 
@@ -46,13 +47,13 @@ function RecentActions({ endpoint, emptyText, sections = [] }: Props) {
   }
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex w-full grow flex-col">
       {hasError && (
         <p className="text-sm text-destructive">
           {actions.length === 0 ? actionsTexts.loadError : actionsTexts.loadMoreError}
         </p>
       )}
-      {isEmpty && <p>{emptyText}</p>}
+      {isEmpty && <EmptyState label={emptyText} />}
       <div className="flex flex-col divide-y">
         {toActionsEntries(actions, sections, isEnded).map(entry => {
           if (entry.type === "section") {

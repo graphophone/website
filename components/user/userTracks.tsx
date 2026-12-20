@@ -5,6 +5,7 @@ import { useCursorList } from "@/hooks/use-cursor-list";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { BasicTrackPage } from "@/types/track/track";
 import { useCallback, useContext } from "react";
+import EmptyState from "../emptyState";
 import TrackCard from "../track/trackCard";
 import { Spinner } from "../ui/spinner";
 
@@ -47,16 +48,14 @@ function UserTracks({ endpoint, emptyText }: Props) {
   }
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex w-full grow flex-col">
       {hasError && (
         <p className="text-sm text-destructive">
           {tracks.length === 0 ? tracksTexts.loadError : tracksTexts.loadMoreError}
         </p>
       )}
       {isEmpty ? (
-        <p>
-          {emptyText}
-        </p>
+        <EmptyState label={emptyText} />
       ) : (
         <>
           <div className="flex flex-col divide-y">

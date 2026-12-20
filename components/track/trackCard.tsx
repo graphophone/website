@@ -4,13 +4,14 @@ import { toggleTrackLikeEndpoint } from "@/constants/api";
 import { PlayerContext } from "@/context/playerContext";
 import { UserContext } from "@/context/userContext";
 import { ToastContext } from "@/context/toastContext";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { isRequestError } from "@/lib/error";
-import { canReuploadAudio, uploadStatusLabels } from "@/lib/track";
+import { canDeleteTrack, canReuploadAudio, uploadStatusLabels } from "@/lib/track";
 import type { BasicTrackData, TrackLikeData } from "@/types/track/track";
-import Link from "next/link";
 import React, { useContext, useState } from "react";
 import { Badge } from "../ui/badge";
 import PlayableThumbnail from "../playableThumbnail";
+import PlayableLink from "../playableLink";
 import PrivateBadge from "../privateBadge";
 import UserChip from "../user/userChip";
 import UsernameLink from "../user/usernameLink";
@@ -29,6 +30,7 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
   const userContext = useContext(UserContext);
   const { currentTrack, isPlaying, playTrack, playPlaylist, togglePlay } = useContext(PlayerContext);
   const toastContext = useContext(ToastContext);
+  const requireLogin = useRequireLogin();
   const [trackData, setTrackData] = useState(track);
   const [isAddToPlaylistOpen, setIsAddToPlaylistOpen] = useState(false);
   const isUploaded = trackData.uploadStatus === "uploaded";
@@ -50,6 +52,9 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
   };
 
   const handleLike = async () => {
+    if (!requireLogin()) {
+      return;
+    }
     const response = await userContext.protectedFetch(toggleTrackLikeEndpoint(trackData.id), {
       method: "PATCH",
     });
@@ -77,17 +82,19 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
           canPlay={isUploaded}
           isPlaying={isCurrent && isPlaying}
           onPlay={handlePlay}
+          isCurrent={isCurrent}
         />
 
         <div className="flex min-w-0 flex-col gap-0.5 md:gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <Link
+            <PlayableLink
               href={`/tracks/${trackData.id}`}
               className="min-w-0 flex-1 truncate text-lg font-bold md:text-xl"
               title={trackData.title}
+              onPlay={isUploaded ? handlePlay : undefined}
             >
               {trackData.title}
-            </Link>
+            </PlayableLink>
             {!trackData.isVisible && <PrivateBadge />}
             {trackData.uploadStatus !== "uploaded" && (
               <Badge className="shrink-0">{uploadStatusLabels[trackData.uploadStatus]}</Badge>
@@ -95,7 +102,7 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
             <TrackMenu
               trackId={trackData.id}
               isOwner={isOwner}
-              isUploaded={isUploaded}
+              canDelete={canDeleteTrack(trackData.uploadStatus)}
               canReuploadAudio={canReuploadAudio(trackData.uploadStatus)}
               onAudioReuploaded={() => setTrackData(currentTrack => ({
                 ...currentTrack,
@@ -124,7 +131,7 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
             playCount={trackData.playCount}
             likeCount={trackData.likeCount}
             onLike={handleLike}
-            onAddToPlaylist={() => setIsAddToPlaylistOpen(true)}
+            onAddToPlaylist={() => requireLogin() && setIsAddToPlaylistOpen(true)}
           />
         )}
       </div>

@@ -3,14 +3,14 @@ import { Open_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Header from "@/components/header/header";
-import MobileNavigation from "@/components/header/mobile/mobile-navigation";
 import MobileBackButton from "@/components/header/mobile/mobile-back-button";
 import { UserContextProvider } from "@/context/userContext";
 import { ToastContextProvider } from "@/context/toastContext";
 import { AssetContextProvider } from "@/context/assetContext";
 import { PlayerContextProvider } from "@/context/playerContext";
+import { NotificationsContextProvider } from "@/context/notificationsContext";
 import { ThemeProvider } from "next-themes";
-import AudioPlayer from "@/components/player/audio-player";
+import BottomBar from "@/components/bottomBar";
 
 const font = Open_Sans({
   variable: "--font-sans",
@@ -48,6 +48,7 @@ export default function RootLayout({
         <UserContextProvider>
         <AssetContextProvider>
         <PlayerContextProvider>
+        <NotificationsContextProvider>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <div className="w-full h-max min-h-screen flex flex-col gap-4.5">
             <Header />
@@ -57,12 +58,10 @@ export default function RootLayout({
               {children}
             </div>
 
-            <div className="sticky bottom-0 z-50">
-              <AudioPlayer />
-              <MobileNavigation />
-            </div>
+            <BottomBar />
           </div>
         </ThemeProvider>
+        </NotificationsContextProvider>
         </PlayerContextProvider>
         </AssetContextProvider>
         </UserContextProvider>

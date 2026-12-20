@@ -4,23 +4,20 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { InputGroup, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
+import PasswordInput from "@/components/passwordInput"
 import { ToastContext } from "@/context/toastContext"
 import { UserContext } from "@/context/userContext"
 import { SignUpForm, signUpSchema } from "@/types/auth/forms"
 import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Eye, EyeSlash } from "phosphor-react"
-import { useContext, useState } from "react"
+import { useContext } from "react"
 import { Controller, useForm } from "react-hook-form"
 
 function SignUp() {
   const router = useRouter();
   const toastContext = useContext(ToastContext);
   const userContext = useContext(UserContext);
-  const [showPassword, setShowPassword] = useState(false);
-
   const signUpForm = useForm<SignUpForm>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
@@ -31,7 +28,8 @@ function SignUp() {
       firstName: '',
       lastName: '',
     },
-    mode: 'onTouched',
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
   });
 
   const handleSignUp = async (data: SignUpForm) => {
@@ -50,7 +48,7 @@ function SignUp() {
       router.push('/auth/login');
     } else {
       toastContext.show({
-        title: "Failed to login",
+        title: "Failed to sign up",
         description: status === 409 ?
           "Credentials are already used" :
           "Unknown error",
@@ -115,31 +113,18 @@ function SignUp() {
             <Controller
               name="password"
               control={signUpForm.control}
+              rules={{ deps: ["confirmPassword"] }}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="password">
                     Password
                   </FieldLabel>
-                  <InputGroup>
-                    <InputGroupInput
-                      {...field}
-                      id="password"
-                      aria-invalid={fieldState.invalid}
-                      autoComplete="off"
-                      type={showPassword ? "text" : "password"}
-                      className="placeholder:text-foreground/50"
-                    />
-                    <InputGroupButton
-                      variant="link"
-                      className="cursor-pointer h-full p-2"
-                      onClick={() => setShowPassword(v => !v)}
-                    >
-                      { showPassword ?
-                        <EyeSlash color="var(--foreground)" /> :
-                        <Eye color="var(--foreground)" />
-                      }
-                    </InputGroupButton>
-                  </InputGroup>
+                  <PasswordInput
+                    {...field}
+                    id="password"
+                    aria-invalid={fieldState.invalid}
+                    autoComplete="off"
+                  />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -155,26 +140,12 @@ function SignUp() {
                   <FieldLabel htmlFor="confirmPassword">
                     Repeat password
                   </FieldLabel>
-                  <InputGroup>
-                    <InputGroupInput
-                      {...field}
-                      id="confirmPassword"
-                      aria-invalid={fieldState.invalid}
-                      autoComplete="off"
-                      type={showPassword ? "text" : "password"}
-                      className="placeholder:text-foreground/50"
-                    />
-                    <InputGroupButton
-                      variant="link"
-                      className="cursor-pointer h-full p-2"
-                      onClick={() => setShowPassword(v => !v)}
-                    >
-                      { showPassword ?
-                        <EyeSlash color="var(--foreground)" /> :
-                        <Eye color="var(--foreground)" />
-                      }
-                    </InputGroupButton>
-                  </InputGroup>
+                  <PasswordInput
+                    {...field}
+                    id="confirmPassword"
+                    aria-invalid={fieldState.invalid}
+                    autoComplete="off"
+                  />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
@@ -232,7 +203,6 @@ function SignUp() {
       </CardContent>
       <CardFooter className="flex-col gap-2">
         <Button
-          disabled={!signUpForm.formState.isValid}
           form="sign-up-form"
           type="submit"
           className="w-full cursor-pointer"

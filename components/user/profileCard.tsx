@@ -13,6 +13,7 @@ import { followsCountEndpoint, toggleFollowEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { isRequestError } from "@/lib/error";
 import { Skeleton } from "../ui/skeleton";
+import { useRequireLogin } from "@/hooks/use-require-login";
 
 interface Props {
   profile: FullUserData;
@@ -21,6 +22,7 @@ interface Props {
 function UserProfileCard({ profile }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
+  const requireLogin = useRequireLogin();
   const [isBannerExpanded, setIsBannerExpanded] = useState(false);
   const [isFollowed, setIsFollowed] = useState(false);
   const [followsCount, setFollowsCount] = useState<FollowsCountData | null>(null);
@@ -53,6 +55,9 @@ function UserProfileCard({ profile }: Props) {
   }, [userContext.isLoading, userContext.user?.userId, profile.userId]);
 
   const handleFollow = async () => {
+    if (!requireLogin()) {
+      return;
+    }
     const response = await userContext.protectedFetch(toggleFollowEndpoint(profile.userId), {
       method: "PATCH",
     });
@@ -159,12 +164,12 @@ function UserProfileCard({ profile }: Props) {
         </div>
         
         <div className="w-full md:w-auto shrink-0 flex flex-col md:flex-row gap-1.5">
-          { isOwner ? <></> :
+          { isOwner ? <></> : isFollowsCountLoading ?
+            <Skeleton className="h-7 w-full md:w-32 rounded-[6px]" /> :
             <Button
               className="w-full md:w-auto md:min-w-32 rounded-[6px] cursor-pointer
                 bg-primary hover:brightness-95 hover:bg-primary text-background text-[14px]"
               onClick={handleFollow}
-              disabled={isFollowsCountLoading}
             >
               {isFollowed ? "Unfollow" : "Follow"}
             </Button>

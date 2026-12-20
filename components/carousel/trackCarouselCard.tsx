@@ -10,20 +10,24 @@ import CarouselCard from "./carouselCard";
 function TrackCarouselCard({ track }: { track: BasicTrackData }) {
   const { currentTrack, isPlaying, playTrack, togglePlay } = useContext(PlayerContext);
   const isCurrent = currentTrack?.id === track.id;
+  const canPlay = track.uploadStatus === "uploaded";
+  const handlePlay = () => (isCurrent ? togglePlay() : void playTrack(track));
 
   return (
     <CarouselCard
       href={`/tracks/${track.id}`}
       title={track.title}
+      onPlay={canPlay ? handlePlay : undefined}
       image={
         <PlayableThumbnail
           className="aspect-square w-full"
           thumbnailUrl={track.thumbnailUrl}
           alt="track thumbnail"
           emptyAlt="empty track thumbnail"
-          canPlay={track.uploadStatus === "uploaded"}
+          canPlay={canPlay}
           isPlaying={isCurrent && isPlaying}
-          onPlay={() => (isCurrent ? togglePlay() : void playTrack(track))}
+          onPlay={handlePlay}
+          isCurrent={isCurrent}
         />
       }
     >

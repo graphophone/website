@@ -6,6 +6,7 @@ import { useCursorList } from "@/hooks/use-cursor-list";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { BasicUserData, FollowsPage } from "@/types/user/profile";
 import { useCallback, useContext } from "react";
+import EmptyState from "../emptyState";
 import UserCard from "./userCard";
 import { Card } from "../ui/card";
 import { Spinner } from "../ui/spinner";
@@ -61,7 +62,7 @@ function UserFollows({ profile, type }: { profile: BasicUserData; type: FollowsT
         <>
           {hasError && <p className="text-sm text-destructive">{texts.error}</p>}
           {isEmpty ? (
-            <p>{texts.empty(profile.username)}</p>
+            <EmptyState label={texts.empty(profile.username)} />
           ) : (
             <>
               <div className="flex flex-col divide-y">

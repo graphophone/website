@@ -6,10 +6,9 @@ import { ReuploadAudioForm, reuploadAudioSchema } from "@/types/track/forms";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useContext, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Field, FieldError } from "../ui/field";
-import { Spinner } from "../ui/spinner";
+import { SubmitButton } from "../formActions";
 import AudioUpload from "../upload-track/audioUpload";
 
 interface Props {
@@ -29,7 +28,8 @@ function ReuploadAudioDialog({ trackId, isOpen, onOpenChange, onReuploaded }: Pr
     defaultValues: {
       audio: undefined,
     },
-    mode: "onTouched",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -79,18 +79,7 @@ function ReuploadAudioDialog({ trackId, isOpen, onOpenChange, onReuploaded }: Pr
             )}
           />
           <DialogFooter>
-            <Button
-              type="submit"
-              className="cursor-pointer relative"
-              disabled={!form.formState.isValid || isLoading}
-            >
-              {isLoading && (
-                <div className="absolute w-full h-full flex items-center justify-center">
-                  <Spinner />
-                </div>
-              )}
-              <span className={isLoading ? "opacity-0" : ""}>Save</span>
-            </Button>
+            <SubmitButton isLoading={isLoading}>Save</SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>

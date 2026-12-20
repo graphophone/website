@@ -4,7 +4,13 @@ import { loginEndpoint, logoutEndpoint, meEndpoint, refreshEndpoint, signUpEndpo
 import { isRequestError } from "@/lib/error";
 import { LoginForm, SignUpForm } from "@/types/auth/forms";
 import { BasicUserData } from "@/types/user/profile";
-import React, { createContext, useEffect, useState } from "react";
+import React, { createContext, useEffect, useEffectEvent, useRef, useState } from "react";
+
+const refreshDelayMs = (Number(process.env.NEXT_PUBLIC_ACCESS_TOKEN_EXPIRATION_SECONDS) - 60) * 1000;
+
+const isRefreshDue = (refreshAt: number) => Date.now() >= refreshAt;
+
+const getRefreshAt = () => Date.now() + refreshDelayMs;
 
 export interface IUserContext {
     user: BasicUserData | null;
@@ -46,14 +52,35 @@ export const UserContext = createContext<IUserContext>({
 export function UserContextProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<BasicUserData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const refreshAtRef = useRef<number | null>(null);
+    const refreshRequestRef = useRef<Promise<number> | null>(null);
 
     useEffect(() => {
         console.log({ user });
     }, [user]);
 
+    const cancelRefresh = () => {
+        if (refreshTimerRef.current !== null) {
+            clearTimeout(refreshTimerRef.current);
+        }
+        refreshTimerRef.current = null;
+        refreshAtRef.current = null;
+    };
+
+    const scheduleRefresh = () => {
+        cancelRefresh();
+        if (!(refreshDelayMs > 0)) {
+            return;
+        }
+        refreshAtRef.current = getRefreshAt();
+        refreshTimerRef.current = setTimeout(() => void refreshTokens(), refreshDelayMs);
+    };
+
     const login = async (data: LoginForm) => {
         const res = await fetch(loginEndpoint, {
             method: "POST",
+            credentials: "include",
             body: JSON.stringify(data),
             headers: {
                 "Content-Type": "application/json",
@@ -61,6 +88,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
         });
 
         if (!isRequestError(res)) {
+            scheduleRefresh();
             await loadUser();
         }
         return res.status;
@@ -69,6 +97,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
     const signUp = async (data: SignUpForm) => {
         const res = await fetch(signUpEndpoint, {
             method: "POST",
+            credentials: "include",
             body: JSON.stringify({
                 username: data.username,
                 email: data.email,
@@ -82,6 +111,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
         });
 
         if (!isRequestError(res)) {
+            scheduleRefresh();
             await loadUser();
         }
         console.log({ headers: res.headers });
@@ -95,6 +125,7 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
         });
         
         if (!isRequestError(res)) {
+            cancelRefresh();
             setUser(null);
         }
         return res.status;
@@ -112,18 +143,28 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
         return res.status;
     }
 
-    const refreshTokens = async () => {
+    const requestRefresh = async () => {
         const res = await fetch(refreshEndpoint, {
             method: "PATCH",
             credentials: "include",
         });
-        
+
         if (!isRequestError(res)) {
-            await loadUser();
+            scheduleRefresh();
         } else if (res.status === 401) {
+            cancelRefresh();
             setUser(null);
         }
         return res.status;
+    }
+
+    const refreshTokens = () => {
+        if (refreshRequestRef.current === null) {
+            refreshRequestRef.current = requestRefresh().finally(() => {
+                refreshRequestRef.current = null;
+            });
+        }
+        return refreshRequestRef.current;
     }
 
     const protectedFetch = async (
@@ -165,8 +206,26 @@ export function UserContextProvider({ children }: { children: React.ReactNode })
         setIsLoading(false);
     }
 
+    const onVisibilityChange = useEffectEvent(() => {
+        if (document.visibilityState !== "visible" || refreshAtRef.current === null) {
+            return;
+        }
+        if (isRefreshDue(refreshAtRef.current)) {
+            void refreshTokens();
+        }
+    });
+
     useEffect(() => {
-        loadUser();
+        void refreshTokens().then(refreshStatus => {
+            if (refreshStatus === 401) {
+                setIsLoading(false);
+                return;
+            }
+            return loadUser();
+        });
+        const handleVisibilityChange = () => onVisibilityChange();
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+        return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
     }, []);
 
     return (

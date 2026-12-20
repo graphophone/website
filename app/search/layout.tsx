@@ -4,12 +4,12 @@ import React, { Suspense } from "react";
 
 function SearchLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Card className="w-full h-max py-0 gap-0 flex flex-col">
+    <Card className="w-full py-0 gap-0 flex flex-col">
       <Suspense>
         <SearchHeader />
       </Suspense>
 
-      <div className="w-full px-4 py-4 md:px-16">
+      <div className="flex w-full grow flex-col px-4 py-4 md:px-16">
         {children}
       </div>
     </Card>

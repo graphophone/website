@@ -7,9 +7,10 @@ import { withLike } from "@/lib/comment";
 import { fetchPage, getPageSize } from "@/lib/pagination";
 import type { CommentsPage } from "@/types/comment/comment";
 import type { BasicUserData } from "@/types/user/profile";
-import Link from "next/link";
 import { useCallback, useContext } from "react";
+import EmptyState from "../emptyState";
 import CommentCard from "../track/commentCard";
+import TrackChip from "../track/trackChip";
 import { Spinner } from "../ui/spinner";
 
 const commentsTexts = {
@@ -57,14 +58,14 @@ function UserComments({ profile }: { profile: BasicUserData }) {
   }
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex w-full grow flex-col">
       {hasError && (
         <p className="text-sm text-destructive">
           {comments.length === 0 ? commentsTexts.loadError : commentsTexts.loadMoreError}
         </p>
       )}
       {isEmpty ? (
-        <p>{profile.username} hasn&apos;t left any comments yet</p>
+        <EmptyState label={`${profile.username} hasn't left any comments yet`} />
       ) : (
         <>
           <div className="flex flex-col divide-y">
@@ -72,15 +73,7 @@ function UserComments({ profile }: { profile: BasicUserData }) {
               <CommentCard
                 key={item.commentId}
                 comment={item}
-                header={item.track && (
-                  <Link
-                    href={`/tracks/${item.track.id}`}
-                    className="min-w-0 truncate font-bold hover:brightness-75"
-                    title={item.track.title}
-                  >
-                    {item.track.title}
-                  </Link>
-                )}
+                header={item.track && <TrackChip track={item.track} />}
                 isOwner={isOwner}
                 onUpdated={content => updateComment(item.commentId, content)}
                 onLikeToggled={isLiked => toggleCommentLike(item.commentId, isLiked)}

@@ -3,10 +3,14 @@
 import { commentEndpoint, toggleCommentLikeEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { isRequestError } from "@/lib/error";
 import { formatCompactCount, formatCreatedAt } from "@/lib/utils";
 import type { CommentData, CommentLikeData } from "@/types/comment/comment";
+import { commentSchema, type CommentForm } from "@/types/comment/forms";
+import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useContext, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { DotsThree, Heart, Pencil, Trash } from "phosphor-react";
 import { Button } from "../ui/button";
 import {
@@ -15,12 +19,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { Field, FieldError } from "../ui/field";
 import { Textarea } from "../ui/textarea";
 import ConfirmDialog from "../confirmDialog";
+import { FormActions, ResetButton, SubmitButton } from "../formActions";
 
 interface Props {
   comment: CommentData;
-  header: React.ReactNode;
+  header?: React.ReactNode;
   isDateHidden?: boolean;
   isOwner: boolean;
   onUpdated: (content: string) => void;
@@ -39,24 +45,32 @@ function CommentCard({
 }: Props) {
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
+  const requireLogin = useRequireLogin();
   const [isEditing, setIsEditing] = useState(false);
-  const [content, setContent] = useState(comment.content);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const trimmedContent = content.trim();
+  const form = useForm<CommentForm>({
+    resolver: zodResolver(commentSchema),
+    defaultValues: {
+      content: comment.content,
+    },
+    mode: "onSubmit",
+    reValidateMode: "onChange",
+  });
 
   const handleEdit = () => {
-    setContent(comment.content);
+    form.reset({ content: comment.content });
     setIsEditing(true);
   };
 
   const handleReset = () => {
-    setContent(comment.content);
+    form.reset({ content: comment.content });
     setIsEditing(false);
   };
 
-  const handleSave = async () => {
-    if (!trimmedContent || isSaving) {
+  const handleSave = async ({ content }: CommentForm) => {
+    if (content === comment.content) {
+      setIsEditing(false);
       return;
     }
 
@@ -64,7 +78,7 @@ function CommentCard({
     const response = await userContext.protectedFetch(commentEndpoint(comment.commentId), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ newContent: trimmedContent }),
+      body: JSON.stringify({ newContent: content }),
     });
     setIsSaving(false);
 
@@ -77,11 +91,14 @@ function CommentCard({
       return;
     }
 
-    onUpdated(trimmedContent);
+    onUpdated(content);
     setIsEditing(false);
   };
 
   const handleLike = async () => {
+    if (!requireLogin()) {
+      return;
+    }
     const response = await userContext.protectedFetch(toggleCommentLikeEndpoint(comment.commentId), {
       method: "PATCH",
     });
@@ -117,86 +134,86 @@ function CommentCard({
 
   return (
     <div className="flex flex-col gap-2 py-3">
-      <div className="flex items-center justify-between gap-2">
-        {header}
-        <div className="flex items-center gap-2">
+      {(header || !isDateHidden) && (
+        <div className="flex items-center justify-between gap-2">
+          {header}
           {!isDateHidden && (
             <span className="text-xs text-foreground/70">
               {formatCreatedAt(comment.createdAt)}
             </span>
           )}
-          <Button
-            className="shrink-0 cursor-pointer text-foreground"
-            variant="ghost"
-            size="sm"
-            onClick={handleLike}
-            aria-label={comment.isLiked ? "Liked" : "Like"}
-          >
-            <Heart
-              className={comment.isLiked ? "fill-red-500 text-red-500" : undefined}
-              weight={comment.isLiked ? "fill" : "regular"}
-            />
-            {formatCompactCount(comment.likeCount)}
-          </Button>
-          {isOwner && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    className="shrink-0 cursor-pointer text-foreground"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Comment options"
-                  />
-                }
-              >
-                <DotsThree />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleEdit}>
-                  <Pencil />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
-                  <Trash />
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
         </div>
-      </div>
+      )}
 
       {isEditing ?
-        <div className="flex flex-col gap-2">
-          <Textarea
-            value={content}
-            onChange={event => setContent(event.target.value)}
-            className="text-sm text-foreground"
-            disabled={isSaving}
+        <form onSubmit={form.handleSubmit(handleSave)}>
+          <Controller
+            name="content"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <Textarea
+                  {...field}
+                  aria-label="Comment"
+                  aria-invalid={fieldState.invalid}
+                  className="text-sm text-foreground"
+                  disabled={isSaving}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
           />
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="cursor-pointer"
-              onClick={handleReset}
-              disabled={isSaving}
-            >
-              Reset
-            </Button>
-            <Button
-              type="button"
-              className="cursor-pointer"
-              onClick={handleSave}
-              disabled={isSaving || !trimmedContent || trimmedContent === comment.content}
-            >
-              Save
-            </Button>
-          </div>
-        </div> :
+          <FormActions>
+            <SubmitButton isLoading={isSaving}>Save</SubmitButton>
+            <ResetButton onReset={handleReset} disabled={isSaving} />
+          </FormActions>
+        </form> :
         <p className="text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">{comment.content}</p>
       }
+
+      <div className="flex items-center justify-end gap-2">
+        <Button
+          className="shrink-0 cursor-pointer text-foreground"
+          variant="ghost"
+          size="sm"
+          onClick={handleLike}
+          aria-label={comment.isLiked ? "Liked" : "Like"}
+        >
+          <Heart
+            className={comment.isLiked ? "fill-red-500 text-red-500" : undefined}
+            weight={comment.isLiked ? "fill" : "regular"}
+          />
+          {formatCompactCount(comment.likeCount)}
+        </Button>
+        {isOwner && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  className="shrink-0 cursor-pointer text-foreground"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Comment options"
+                />
+              }
+            >
+              <DotsThree />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleEdit}>
+                <Pencil />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
+                <Trash />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
 
       <ConfirmDialog
         isOpen={isDeleteDialogOpen}
