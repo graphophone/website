@@ -1,10 +1,8 @@
 import * as z from 'zod';
-import { passwordSchema } from '@/types/auth/forms';
+import { passwordSchema, usernameSchema } from '@/types/auth/forms';
 
 export const editProfileSchema = z.object({
-    username: z.string()
-        .min(3, "Username must be at least 3 characters")
-        .max(16, "Username must be at most 16 characters"),
+    username: usernameSchema,
     email: z.email(),
     firstName: z.string()
         .max(16, "First name must be at most 16 characters")
