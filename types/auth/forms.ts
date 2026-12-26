@@ -45,7 +45,7 @@ export const signUpSchema = z.object({
 export type SignUpForm = z.infer<typeof signUpSchema>;
 
 export const loginSchema = z.object({
-    username: z.string(),
+    login: z.string(),
     password: z.string(),
 })
 
