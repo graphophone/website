@@ -12,8 +12,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: '/assets/:path*',
-        destination: `${process.env.NEXT_PUBLIC_INTERNAL_ASSETS_URL}/:path*`,
+        source: '/assets/:bucket(thumbnails|user-assets)/:path*',
+        destination: `${process.env.NEXT_PUBLIC_INTERNAL_ASSETS_URL}/:bucket/:path*`,
       },
     ];
   }
