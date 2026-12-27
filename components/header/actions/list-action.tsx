@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { UserContext } from '@/context/userContext'
 import { useRouter } from 'next/navigation'
-import { ChatCircle, ClockCounterClockwise, Gear, List, MusicNote, Playlist, SignOut, ThumbsUp, UsersThree } from 'phosphor-react'
+import { ChatCircle, ClockCounterClockwise, Flag, Gear, List, MusicNote, Playlist, SignOut, ThumbsUp, UsersThree } from 'phosphor-react'
 import React, { useContext } from 'react'
 
 export function ListAction() {
@@ -29,38 +29,49 @@ export function ListAction() {
       } />
 
       <DropdownMenuContent className="w-50 rounded-[6px]" align="end">
-        <DropdownMenuGroup>
-          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/tracks`)}>
-            <MusicNote weight="fill" />
-            <span className="text-sm">Uploads</span>
-          </ListActionItem>
-          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/likes`)}>
-            <ThumbsUp weight="fill" />
-            <span className="text-sm">Liked</span>
-          </ListActionItem>
-          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/listening-history`)}>
-            <ClockCounterClockwise weight="fill" />
-            <span className="text-sm">Listening history</span>
-          </ListActionItem>
-          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/playlists`)}>
-            <Playlist weight="fill" />
-            <span className="text-sm">Playlists</span>
-          </ListActionItem>
-          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/followers`)}>
-            <UsersThree weight="fill" />
-            <span className="text-sm">Followers</span>
-          </ListActionItem>
-          <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/comments`)}>
-            <ChatCircle weight="fill" />
-            <span className="text-sm">Comments</span>
-          </ListActionItem>
-        </DropdownMenuGroup>
+        {userContext.admin !== null ? (
+          <DropdownMenuGroup>
+            <ListActionItem onClick={() => router.push('/reports')}>
+              <Flag weight="fill" />
+              <span className="text-sm">Reports</span>
+            </ListActionItem>
+          </DropdownMenuGroup>
+        ) : (
+          <DropdownMenuGroup>
+            <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/tracks`)}>
+              <MusicNote weight="fill" />
+              <span className="text-sm">Uploads</span>
+            </ListActionItem>
+            <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/likes`)}>
+              <ThumbsUp weight="fill" />
+              <span className="text-sm">Liked</span>
+            </ListActionItem>
+            <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/listening-history`)}>
+              <ClockCounterClockwise weight="fill" />
+              <span className="text-sm">Listening history</span>
+            </ListActionItem>
+            <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/playlists`)}>
+              <Playlist weight="fill" />
+              <span className="text-sm">Playlists</span>
+            </ListActionItem>
+            <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/followers`)}>
+              <UsersThree weight="fill" />
+              <span className="text-sm">Followers</span>
+            </ListActionItem>
+            <ListActionItem onClick={() => router.push(`/user/${userContext.user?.userId}/comments`)}>
+              <ChatCircle weight="fill" />
+              <span className="text-sm">Comments</span>
+            </ListActionItem>
+          </DropdownMenuGroup>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <ListActionItem onClick={() => router.push('/settings/profile')}>
-            <Gear weight="fill" />
-            <span className="text-sm">Settings</span>
-          </ListActionItem>
+          {userContext.admin === null && (
+            <ListActionItem onClick={() => router.push('/settings/profile')}>
+              <Gear weight="fill" />
+              <span className="text-sm">Settings</span>
+            </ListActionItem>
+          )}
           <ListActionItem
             variant="destructive"
             onClick={handleLogout}

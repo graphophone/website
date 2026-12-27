@@ -4,6 +4,14 @@ export interface BasicUserData {
     avatarUrl: string | null;
 }
 
+export interface AdminData {
+    email: string;
+}
+
+export type AccountData =
+    | { role: "user"; data: BasicUserData }
+    | { role: "admin"; data: AdminData };
+
 export interface FullUserData extends BasicUserData {
     bannerUrl: string | null;
     firstName: string | null;

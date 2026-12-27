@@ -8,18 +8,19 @@ import { Spinner } from "./ui/spinner"
 function GuestRoute({ children }: { children: React.ReactNode }) {
   const userContext = useContext(UserContext);
   const router = useRouter();
+  const isLoggedIn = userContext.user !== null || userContext.admin !== null;
 
   useEffect(() => {
-    if (!userContext.isLoading && userContext.user !== null) {
+    if (!userContext.isLoading && isLoggedIn) {
       router.replace("/");
     }
-  }, [userContext.isLoading, userContext.user, router]);
+  }, [userContext.isLoading, isLoggedIn, router]);
 
   if (userContext.isLoading) {
     return <Spinner className="size-8" />;
   }
 
-  if (userContext.user !== null) {
+  if (isLoggedIn) {
     return <></>;
   }
 

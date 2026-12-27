@@ -131,9 +131,14 @@ function EditProfileForms({ fullProfile }: Props) {
     if (results[0].success) {
       form.reset(data);
     }
-    if (resolvedAvatar !== savedAvatar && results[1]?.success) {
+    const isUsernameUpdated = results[0].success && data.username !== userContext.user?.username;
+    const isAvatarUpdated = resolvedAvatar !== savedAvatar && results[1]?.success;
+    if (isAvatarUpdated) {
       setSavedAvatar(resolvedAvatar);
       setSelectedAvatar(null);
+    }
+    if (isUsernameUpdated || isAvatarUpdated) {
+      void userContext.refreshAccount();
     }
     const bannerResultIndex = resolvedAvatar !== savedAvatar ? 2 : 1;
     if (resolvedBanner !== savedBanner && results[bannerResultIndex]?.success) {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import {
     ChatCircle,
     ClockCounterClockwise,
+    Flag,
     Gear,
     MusicNote,
     Playlist,
@@ -15,6 +16,7 @@ import {
     UsersThree,
 } from "phosphor-react"
 import { UserContext } from "@/context/userContext"
+import AdminBadge from "@/components/adminBadge"
 import { Spinner } from "@/components/ui/spinner"
 import MobileMenuLink from "./mobile-menu-link"
 import MobileMenuButton from "./mobile-menu-button"
@@ -39,6 +41,27 @@ function MobileMenuEntries() {
             <div className="flex justify-center py-4">
                 <Spinner className="size-6" />
             </div>
+        )
+    }
+
+    if (userContext.admin !== null) {
+        return (
+            <>
+                <div className="flex h-11 items-center px-2">
+                    <AdminBadge email={userContext.admin.email} />
+                </div>
+                <MobileMenuLink href="/reports">
+                    <Flag size={20} weight="fill" />
+                    Reports
+                </MobileMenuLink>
+                <MobileThemeSwitch />
+                <MobileMenuButton onClick={handleLogout}>
+                    <span className="flex items-center gap-3 text-destructive">
+                        <SignOut size={20} />
+                        Logout
+                    </span>
+                </MobileMenuButton>
+            </>
         )
     }
 

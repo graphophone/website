@@ -25,7 +25,12 @@ function TrendingFeed() {
   const isLoading = isEmpty && lists.some(list => list.isLoading);
 
   if (isLoading) {
-    return <div className="flex w-full justify-center"><Spinner className="size-16" /></div>;
+    return <div
+      className="flex w-full grow items-center
+      justify-center"
+      >
+        <Spinner className="size-16" />
+      </div>;
   }
 
   if (isEmpty) {
