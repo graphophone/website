@@ -27,7 +27,12 @@ import TrackActionsRow from "./trackActionsRow";
 import TrackComments from "./trackComments";
 import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
 
-function TrackData({ trackId }: { trackId: number }) {
+interface Props {
+  trackId: number;
+  commentId?: number;
+}
+
+function TrackData({ trackId, commentId }: Props) {
   const userContext = useContext(UserContext);
   const { currentTrack, isPlaying, playTrack, togglePlay } = useContext(PlayerContext);
   const router = useRouter();
@@ -213,7 +218,7 @@ function TrackData({ trackId }: { trackId: number }) {
             <h2 className="text-xl font-semibold">Comments</h2>
           </div>
           {isUploaded ?
-            <TrackComments trackId={trackId} /> :
+            <TrackComments trackId={trackId} commentId={commentId} /> :
             <p className="text-sm text-foreground">
               No actions can be performed until this track is uploaded.
             </p>
