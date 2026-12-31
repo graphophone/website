@@ -1,7 +1,7 @@
 import TrackData from '@/components/track/trackData';
 
 interface Props {
-  params: Promise<{ id: number }>;
+  params: Promise<{ id: string }>;
   searchParams: Promise<{ commentId?: string }>;
 }
 
@@ -10,7 +10,7 @@ async function TrackPage({ params, searchParams }: Props) {
   const { commentId } = await searchParams;
 
   return (
-    <TrackData trackId={id} commentId={commentId ? Number(commentId) : undefined} />
+    <TrackData trackId={Number(id)} commentId={commentId ? Number(commentId) : undefined} />
   )
 }
 

@@ -70,6 +70,9 @@ export const toggleCommentLikeEndpoint = (commentId: number) => `${commentsBase}
 export const trackCommentsEndpoint = (trackId: number) => `${commentsBase}/track/${trackId}`;
 export const userCommentsEndpoint = (userId: number) => `${commentsBase}/user/${userId}`;
 
+const reportsBase = `${apiUrl}/reports`;
+export const createReportEndpoint = `${reportsBase}`;
+
 const playlistsBase = `${apiUrl}/playlists`;
 export const createPlaylistEndpoint = `${playlistsBase}`;
 export const userPlaylistsEndpoint = (userId: number) => `${playlistsBase}/user/${userId}`;

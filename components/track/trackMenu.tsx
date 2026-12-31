@@ -3,6 +3,7 @@
 import { deleteTrackEndpoint } from "@/constants/api";
 import { ToastContext } from "@/context/toastContext";
 import { UserContext } from "@/context/userContext";
+import { useRequireLogin } from "@/hooks/use-require-login";
 import { isRequestError } from "@/lib/error";
 import { useRouter } from "next/navigation";
 import React, { useContext, useState } from "react";
@@ -15,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import ConfirmDialog from "../confirmDialog";
+import ReportTrackDialog from "./reportTrackDialog";
 import ReuploadAudioDialog from "./reuploadAudioDialog";
 
 interface Props {
@@ -39,8 +41,10 @@ function TrackMenu({
   const userContext = useContext(UserContext);
   const toastContext = useContext(ToastContext);
   const router = useRouter();
+  const requireLogin = useRequireLogin();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isReuploadDialogOpen, setIsReuploadDialogOpen] = useState(false);
+  const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
 
   const handleDelete = async () => {
     const response = await userContext.protectedFetch(deleteTrackEndpoint(trackId), {
@@ -54,6 +58,10 @@ function TrackMenu({
       onDeleted();
     }
   };
+
+  if (userContext.admin !== null) {
+    return null;
+  }
 
   return (
     <>
@@ -90,9 +98,9 @@ function TrackMenu({
             </DropdownMenuItem>
           )}
           {!isOwner && (
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={() => requireLogin() && setIsReportDialogOpen(true)}>
               <Flag />
-              Report this track
+              Report
             </DropdownMenuItem>
           )}
           {children}
@@ -103,6 +111,11 @@ function TrackMenu({
         isOpen={isReuploadDialogOpen}
         onOpenChange={setIsReuploadDialogOpen}
         onReuploaded={onAudioReuploaded}
+      />
+      <ReportTrackDialog
+        trackId={trackId}
+        isOpen={isReportDialogOpen}
+        onOpenChange={setIsReportDialogOpen}
       />
       <ConfirmDialog
         isOpen={isDeleteDialogOpen}
