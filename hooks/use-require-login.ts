@@ -10,7 +10,7 @@ export function useRequireLogin() {
     if (userContext.user !== null) {
       return true;
     }
-    if (!userContext.isLoading) {
+    if (!userContext.isLoading && userContext.admin === null) {
       router.push("/auth/login");
     }
     return false;

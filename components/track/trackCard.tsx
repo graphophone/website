@@ -15,6 +15,7 @@ import PlayableLink from "../playableLink";
 import PrivateBadge from "../privateBadge";
 import UserChip from "../user/userChip";
 import UsernameLink from "../user/usernameLink";
+import BannedBadge from "./bannedBadge";
 import TrackMenu from "./trackMenu";
 import TrackActionsRow from "./trackActionsRow";
 import AddToPlaylistDialog from "../playlist/addToPlaylistDialog";
@@ -95,6 +96,7 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
             >
               {trackData.title}
             </PlayableLink>
+            {trackData.isBanned && <BannedBadge trackId={trackData.id} />}
             {!trackData.isVisible && <PrivateBadge />}
             {trackData.uploadStatus !== "uploaded" && (
               <Badge className="shrink-0">{uploadStatusLabels[trackData.uploadStatus]}</Badge>

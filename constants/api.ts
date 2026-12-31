@@ -58,6 +58,7 @@ export const requestUploadTrackAudioEndpoint = (trackId: number) =>
 export const notifyUploadTrackAudioEndpoint = (trackId: number) =>
         `${tracksBase}/notify-upload-audio/${trackId}`;
 export const requestTrackPlayEndpoint = (trackId: number) => `${tracksBase}/${trackId}/play`;
+export const banReasonEndpoint = (trackId: number) => `${tracksBase}/${trackId}/ban-reason`;
 export const toggleTrackLikeEndpoint = (trackId: number) => `${tracksBase}/${trackId}/like`;
 export const searchTracksEndpoint = `${tracksBase}/search`;
 export const trendingTracksEndpoint = `${tracksBase}/trending`;
@@ -69,6 +70,14 @@ export const commentEndpoint = (commentId: number) => `${commentsBase}/${comment
 export const toggleCommentLikeEndpoint = (commentId: number) => `${commentsBase}/${commentId}/like`;
 export const trackCommentsEndpoint = (trackId: number) => `${commentsBase}/track/${trackId}`;
 export const userCommentsEndpoint = (userId: number) => `${commentsBase}/user/${userId}`;
+
+const reportsBase = `${apiUrl}/reports`;
+export const createReportEndpoint = `${reportsBase}`;
+export const reportsEndpoint = reportsBase;
+export const myReportsEndpoint = `${reportsBase}/my-reports`;
+export const cancelReportEndpoint = (reportId: number) => `${reportsBase}/${reportId}/cancel`;
+export const approveReportEndpoint = (reportId: number) => `${reportsBase}/${reportId}/approve`;
+export const dismissReportEndpoint = (reportId: number) => `${reportsBase}/${reportId}/dismiss`;
 
 const playlistsBase = `${apiUrl}/playlists`;
 export const createPlaylistEndpoint = `${playlistsBase}`;

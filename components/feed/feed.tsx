@@ -12,16 +12,16 @@ import type { ActionsSection } from "@/types/action/action";
 import type { BasicPlaylistData } from "@/types/playlist/playlist";
 import type { BasicTrackData } from "@/types/track/track";
 import type { FollowData } from "@/types/user/profile";
-import { Fragment, useContext } from "react";
+import { useContext } from "react";
 import RecentActions from "../action/recentActions";
 import CarouselSection from "../carousel/carouselSection";
-import EmptyState from "../emptyState";
 import PlaylistCarouselCard from "../carousel/playlistCarouselCard";
 import TrackCarouselCard from "../carousel/trackCarouselCard";
 import UserCarouselCard from "../carousel/userCarouselCard";
 import { Spinner } from "../ui/spinner";
+import TrendingFeed from "./trendingFeed";
 
-const trendingSections: ActionsSection[] = [
+const feedSections: ActionsSection[] = [
   {
     id: "trending-tracks",
     actionsBefore: 3,
@@ -57,10 +57,6 @@ const trendingSections: ActionsSection[] = [
       />
     ),
   },
-];
-
-const feedSections: ActionsSection[] = [
-  ...trendingSections,
   {
     id: "recommended-tracks",
     actionsBefore: 35,
@@ -88,19 +84,15 @@ function Feed() {
   }
 
   if (userContext.isLoading) {
-    return <div className="flex w-full justify-center"><Spinner className="size-16" /></div>;
+    return <div
+      className="flex w-full grow items-center
+      justify-center"
+    >
+      <Spinner className="size-16" />
+    </div>;
   }
 
-  return (
-    <div className="flex w-full grow flex-col">
-      <div className="peer flex flex-col divide-y">
-        {trendingSections.map(section => (
-          <Fragment key={section.id}>{section.content}</Fragment>
-        ))}
-      </div>
-      <EmptyState label="Nothing is trending right now" className="hidden peer-empty:flex" />
-    </div>
-  );
+  return <TrendingFeed />;
 }
 
 export default Feed;

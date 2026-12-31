@@ -40,3 +40,8 @@ export async function fetchPage<P>(
   }
   return await response.json();
 }
+
+export function getPageNumbers(page: number, pagesCount: number) {
+  return Array.from({ length: pagesCount }, (_, idx) => idx + 1)
+    .filter(number => number === 1 || number === pagesCount || Math.abs(number - page) <= 1);
+}

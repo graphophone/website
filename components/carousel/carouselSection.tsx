@@ -1,13 +1,8 @@
 "use client";
 
-import { UserContext } from "@/context/userContext";
-import { useCursorList } from "@/hooks/use-cursor-list";
-import { fetchPage } from "@/lib/pagination";
-import React, { useCallback, useContext } from "react";
-import { Spinner } from "../ui/spinner";
+import { useCarouselItems } from "@/hooks/use-carousel-items";
+import React from "react";
 import Carousel from "./carousel";
-
-const carouselSize = 15;
 
 interface Props<T> {
   title: string;
@@ -16,20 +11,7 @@ interface Props<T> {
 }
 
 function CarouselSection<T>({ title, endpoint, renderItem }: Props<T>) {
-  const userContext = useContext(UserContext);
-  const fetchItems = useCallback(async () => {
-    const items = await fetchPage<T[]>(
-      endpoint,
-      { limit: carouselSize },
-      userContext.protectedFetch,
-    );
-    return items && { items, cursor: null };
-  }, [userContext, endpoint]);
-  const { items, isLoading } = useCursorList(fetchItems);
-
-  if (isLoading) {
-    return <div className="flex w-full justify-center py-3 md:py-4"><Spinner className="size-16" /></div>;
-  }
+  const { items } = useCarouselItems<T>(endpoint);
 
   if (items.length === 0) {
     return null;

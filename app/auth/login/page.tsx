@@ -21,7 +21,7 @@ function Login() {
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: '',
+      login: '',
       password: '',
     },
     mode: 'onSubmit',
@@ -56,16 +56,16 @@ function Login() {
         <form id="login-form" onSubmit={loginForm.handleSubmit(handleLogin)}>
           <FieldGroup>
             <Controller
-              name="username"
+              name="login"
               control={loginForm.control}
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="username">
-                    Username
+                  <FieldLabel htmlFor="login">
+                    Username or email
                   </FieldLabel>
                   <Input
                     {...field}
-                    id="username"
+                    id="login"
                     aria-invalid={fieldState.invalid}
                     placeholder="my_username"
                     className="placeholder:text-foreground/50"

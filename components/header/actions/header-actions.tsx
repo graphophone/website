@@ -5,6 +5,7 @@ import AddAction from './add-action';
 import NotificationsAction from './notifications-action';
 import UserAction from './user-action';
 import ListAction from './list-action';
+import AdminBadge from '@/components/adminBadge';
 import { UserContext } from '@/context/userContext';
 import { Spinner } from '@/components/ui/spinner';
 import Link from 'next/link';
@@ -24,6 +25,21 @@ function HeaderActions() {
                 <Spinner />
 
                 <span className="text-foreground">Loading ...</span>
+            </div>
+        )
+    }
+
+    if (userContext.admin !== null) {
+        return (
+            <div className="flex min-w-0 gap-2 items-center">
+                <HeaderSearch />
+                <HeaderActionButton>
+                    <ThemeToggle />
+                </HeaderActionButton>
+                <AdminBadge email={userContext.admin.email} />
+                <HeaderActionButton>
+                    <ListAction />
+                </HeaderActionButton>
             </div>
         )
     }
