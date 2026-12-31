@@ -42,7 +42,7 @@ function ProfileSettingsPage() {
   }, []);
 
   if (isLoading) {
-    return <Spinner className="size-8" />;
+    return <div className="flex w-full justify-center"><Spinner className="size-16" /></div>;
   }
 
   if (!fullProfile) {

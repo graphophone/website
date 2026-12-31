@@ -108,6 +108,10 @@ function MobileMenuEntries() {
                 <ChatCircle size={20} weight="fill" />
                 Comments
             </MobileMenuButton>
+            <MobileMenuButton onClick={() => router.push("/reports")}>
+                <Flag size={20} weight="fill" />
+                My reports
+            </MobileMenuButton>
             <MobileMenuButton onClick={() => router.push("/settings/profile")}>
                 <Gear size={20} weight="fill" />
                 Settings

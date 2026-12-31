@@ -72,6 +72,11 @@ export const userCommentsEndpoint = (userId: number) => `${commentsBase}/user/${
 
 const reportsBase = `${apiUrl}/reports`;
 export const createReportEndpoint = `${reportsBase}`;
+export const reportsEndpoint = reportsBase;
+export const myReportsEndpoint = `${reportsBase}/my-reports`;
+export const cancelReportEndpoint = (reportId: number) => `${reportsBase}/${reportId}/cancel`;
+export const approveReportEndpoint = (reportId: number) => `${reportsBase}/${reportId}/approve`;
+export const dismissReportEndpoint = (reportId: number) => `${reportsBase}/${reportId}/dismiss`;
 
 const playlistsBase = `${apiUrl}/playlists`;
 export const createPlaylistEndpoint = `${playlistsBase}`;

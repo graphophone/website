@@ -62,6 +62,10 @@ export function ListAction() {
               <ChatCircle weight="fill" />
               <span className="text-sm">Comments</span>
             </ListActionItem>
+            <ListActionItem onClick={() => router.push('/reports')}>
+              <Flag weight="fill" />
+              <span className="text-sm">My reports</span>
+            </ListActionItem>
           </DropdownMenuGroup>
         )}
         <DropdownMenuSeparator />

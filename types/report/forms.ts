@@ -18,3 +18,12 @@ export const reportSchema = z.discriminatedUnion(
 );
 
 export type ReportForm = z.infer<typeof reportSchema>;
+
+export const reportDecisionSchema = z.object({
+    reason: z.string()
+        .trim()
+        .min(1, "Reason is required")
+        .max(360, "Reason must be at most 360 characters"),
+});
+
+export type ReportDecisionForm = z.infer<typeof reportDecisionSchema>;
