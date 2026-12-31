@@ -18,6 +18,7 @@ export interface BasicTrackData {
     uploadStatus: TrackUploadStatus;
     isLiked: boolean;
     isVisible: boolean;
+    isBanned: boolean;
     uploader: BasicUserData | null;
     createdAt: number;
 }
@@ -30,6 +31,11 @@ export interface FullTrackData extends BasicTrackData {
 export interface BasicTrackPage {
     tracks: BasicTrackData[];
     lastId: number | null;
+}
+
+export interface BanReasonData {
+    category: string;
+    reason: string;
 }
 
 export interface TrackLikeData {

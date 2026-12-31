@@ -58,6 +58,7 @@ export const requestUploadTrackAudioEndpoint = (trackId: number) =>
 export const notifyUploadTrackAudioEndpoint = (trackId: number) =>
         `${tracksBase}/notify-upload-audio/${trackId}`;
 export const requestTrackPlayEndpoint = (trackId: number) => `${tracksBase}/${trackId}/play`;
+export const banReasonEndpoint = (trackId: number) => `${tracksBase}/${trackId}/ban-reason`;
 export const toggleTrackLikeEndpoint = (trackId: number) => `${tracksBase}/${trackId}/like`;
 export const searchTracksEndpoint = `${tracksBase}/search`;
 export const trendingTracksEndpoint = `${tracksBase}/trending`;

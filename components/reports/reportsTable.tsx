@@ -30,9 +30,13 @@ function ReportsTable({ reports, isAdmin, onReportClosed }: Props) {
           {reports.map(report => (
             <tr key={report.reportId}>
               <td className="min-w-40 p-2 break-words">
-                <Link href={`/tracks/${report.trackId}`} className="font-semibold hover:underline">
-                  {report.trackTitle}
-                </Link>
+                {report.status === "approved" ? (
+                  <span className="font-semibold">{report.trackTitle}</span>
+                ) : (
+                  <Link href={`/tracks/${report.trackId}`} className="font-semibold hover:underline">
+                    {report.trackTitle}
+                  </Link>
+                )}
               </td>
               <td className="p-2 whitespace-nowrap">{getReportCategoryLabel(report.category)}</td>
               <td className="p-2 whitespace-nowrap">{formatCreatedAt(report.createdAt)}</td>

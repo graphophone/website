@@ -22,6 +22,7 @@ import PrivateBadge from "../privateBadge";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { ChatCircle } from "phosphor-react";
+import BannedBadge from "./bannedBadge";
 import TrackMenu from "./trackMenu";
 import TrackActionsRow from "./trackActionsRow";
 import TrackComments from "./trackComments";
@@ -146,6 +147,7 @@ function TrackData({ trackId, commentId }: Props) {
                 {trackData.title}
               </h1>
               <div className="flex shrink-0 items-center gap-2">
+                {trackData.isBanned && <BannedBadge trackId={trackId} />}
                 {!trackData.isVisible && <PrivateBadge />}
                 {trackData.uploadStatus !== "uploaded" && (
                   <Badge>{uploadStatusLabels[trackData.uploadStatus]}</Badge>
