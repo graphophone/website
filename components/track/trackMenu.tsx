@@ -22,7 +22,6 @@ import ReuploadAudioDialog from "./reuploadAudioDialog";
 interface Props {
   trackId: number;
   isOwner: boolean;
-  canDelete: boolean;
   canReuploadAudio: boolean;
   onAudioReuploaded: () => void;
   onDeleted: () => void;
@@ -32,7 +31,6 @@ interface Props {
 function TrackMenu({
   trackId,
   isOwner,
-  canDelete,
   canReuploadAudio,
   onAudioReuploaded,
   onDeleted,
@@ -91,7 +89,7 @@ function TrackMenu({
               Reupload audio
             </DropdownMenuItem>
           )}
-          {isOwner && canDelete && (
+          {isOwner && (
             <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
               <Trash />
               Delete

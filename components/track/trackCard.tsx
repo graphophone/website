@@ -6,7 +6,7 @@ import { UserContext } from "@/context/userContext";
 import { ToastContext } from "@/context/toastContext";
 import { useRequireLogin } from "@/hooks/use-require-login";
 import { isRequestError } from "@/lib/error";
-import { canDeleteTrack, canReuploadAudio, uploadStatusLabels } from "@/lib/track";
+import { canReuploadAudio, uploadStatusLabels } from "@/lib/track";
 import type { BasicTrackData, TrackLikeData } from "@/types/track/track";
 import React, { useContext, useState } from "react";
 import { Badge } from "../ui/badge";
@@ -104,7 +104,6 @@ function TrackCard({ track, playlistId, onDeleted, menuItems }: Props) {
             <TrackMenu
               trackId={trackData.id}
               isOwner={isOwner}
-              canDelete={canDeleteTrack(trackData.uploadStatus)}
               canReuploadAudio={canReuploadAudio(trackData.uploadStatus)}
               onAudioReuploaded={() => setTrackData(currentTrack => ({
                 ...currentTrack,

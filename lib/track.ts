@@ -11,7 +11,3 @@ export const uploadStatusLabels: Record<TrackUploadStatus, string> = {
 export function canReuploadAudio(uploadStatus: TrackUploadStatus) {
   return uploadStatus === "audio_not_uploaded" || uploadStatus === "upload_failed";
 }
-
-export function canDeleteTrack(uploadStatus: TrackUploadStatus) {
-  return uploadStatus === "uploaded" || canReuploadAudio(uploadStatus);
-}
